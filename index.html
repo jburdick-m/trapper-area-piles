@@ -48,7 +48,11 @@
   @media (max-width: 900px) { .bp-main { grid-template-columns: minmax(0, 1fr); } }
   .bp-maptools { display: flex; flex-wrap: wrap; gap: var(--ui-gap-sm) var(--ui-gap-md); margin: var(--ui-gap-md) 0 var(--ui-gap-sm); font-size: var(--ui-font-size-caption); align-items: center; }
   .bp-maptools label { display: inline-flex; gap: var(--ui-gap-xs); align-items: center; cursor: pointer; }
-  .bp-map-max { margin-left: auto; }
+  .bp-map-max { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; padding: 4px; min-width: 28px; height: 28px; }
+  .bp-map-max svg { width: 15px; height: 15px; display: block; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .bp-map-max .ico-restore { display: none; }
+  .bp-max .bp-map-max .ico-expand { display: none; }
+  .bp-max .bp-map-max .ico-restore { display: block; }
   .page.bp-max { max-width: 1800px; }
   .bp-max #kpis, .bp-max #controls { display: none; }
   .bp-max .bp-main { grid-template-columns: minmax(0, 1fr); }
@@ -165,7 +169,7 @@
         <label><input type="checkbox" id="lyr-fs" checked> Forest Service land</label>
         <label><input type="checkbox" id="lyr-units" checked> Units</label>
         <label><input type="checkbox" id="lyr-proj" checked> Project boundaries</label>
-        <button type="button" class="bp-btn bp-map-max" id="map-max" aria-pressed="false">Maximize map</button>
+        <button type="button" class="bp-btn bp-map-max" id="map-max" aria-pressed="false" aria-label="Maximize map" title="Maximize map"><svg class="ico-expand" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><svg class="ico-restore" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg></button>
       </div>
       <div class="bp-mapwrap" id="mapwrap">
         <svg id="map" role="img" aria-label="Map of burn piles, treatment units and lidar coverage"></svg>
@@ -1250,7 +1254,9 @@
     document.querySelector('.page').classList.toggle('bp-max', S.maximized);
     $('#burn-piles').classList.toggle('bp-max', S.maximized);
     mapMaxBtn.setAttribute('aria-pressed', String(S.maximized));
-    mapMaxBtn.textContent = S.maximized ? 'Restore layout' : 'Maximize map';
+    const lbl = S.maximized ? 'Restore layout' : 'Maximize map';
+    mapMaxBtn.setAttribute('aria-label', lbl);
+    mapMaxBtn.setAttribute('title', lbl);
     lastW = 0;
     render();
   });
