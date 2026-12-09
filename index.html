@@ -48,6 +48,21 @@
   @media (max-width: 900px) { .bp-main { grid-template-columns: minmax(0, 1fr); } }
   .bp-maptools { display: flex; flex-wrap: wrap; gap: var(--ui-gap-sm) var(--ui-gap-md); margin: var(--ui-gap-md) 0 var(--ui-gap-sm); font-size: var(--ui-font-size-caption); align-items: center; }
   .bp-maptools label { display: inline-flex; gap: var(--ui-gap-xs); align-items: center; cursor: pointer; }
+  .bp-seg { display: inline-flex; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); overflow: hidden; background: var(--ui-surface-popover); }
+  .bp-seg-btn { font: inherit; font-size: var(--ui-font-size-caption); background: transparent; color: var(--color-fg-muted); border: 0; padding: 3px 9px; cursor: pointer; line-height: 1.3; }
+  .bp-seg-btn + .bp-seg-btn { border-left: 1px solid var(--ui-border); }
+  .bp-seg-btn:hover { background: var(--color-bg); color: var(--color-fg); }
+  .bp-seg-btn[aria-pressed="true"] { background: var(--color-fg); color: var(--color-panel); }
+  .bp-seg-btn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+  .bp-mapwrap.sat-on { background: #1d261e; }
+  .bp-mapwrap.sat-on .pickring { stroke: #ffffff; stroke-width: 2.4; }
+  .bp-mapwrap.sat-on g.pts circle { stroke: #ffffff; stroke-width: 1.1; }
+  .bp-mapwrap.sat-on g.fp path { stroke-width: 1.8; }
+  .bp-mapwrap.sat-on .lyr-proj path { stroke-width: 2.6; filter: drop-shadow(0 0 1.2px rgba(255, 255, 255, .75)); }
+  .bp-mapwrap.sat-on .lyr-units path { stroke-width: 1; stroke-opacity: 0.95; }
+  .bp-mapwrap.sat-on .nolidar-wash { fill-opacity: 0.42; }
+  .bp-mapwrap.sat-on .nolidar-edge { stroke: #ffffff; stroke-opacity: 0.85; }
+  .bp-mapwrap.sat-on #nolidar line { stroke: #ffffff; stroke-opacity: 0.45; }
   .bp-map-max { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; padding: 4px; min-width: 28px; height: 28px; }
   .bp-map-max svg { width: 15px; height: 15px; display: block; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .bp-map-max .ico-restore { display: none; }
@@ -74,6 +89,7 @@
   .bp-tip div { font-variant-numeric: tabular-nums; }
   .bp-legend { display: flex; flex-wrap: wrap; gap: var(--ui-gap-xs) var(--ui-gap-md); margin-top: var(--ui-gap-sm); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   .bp-legend span { display: inline-flex; align-items: center; gap: var(--ui-gap-xs); }
+  .bp-legend .bp-attr { margin-left: auto; }
   .bp-sw { width: 0.8rem; height: 0.8rem; border-radius: 50%; display: inline-block; }
   .bp-sq { width: 0.9rem; height: 0.7rem; display: inline-block; border: 2px solid; }
   .bp-pick { margin-top: var(--ui-gap-md); padding: var(--ui-pad-md); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); font-size: var(--ui-font-size-caption); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--ui-gap-xs) var(--ui-gap-md); font-variant-numeric: tabular-nums; }
@@ -169,6 +185,10 @@
         <label><input type="checkbox" id="lyr-fs" checked> Forest Service land</label>
         <label><input type="checkbox" id="lyr-units" checked> Units</label>
         <label><input type="checkbox" id="lyr-proj" checked> Project boundaries</label>
+        <span class="bp-seg" role="group" aria-label="Basemap">
+          <button type="button" class="bp-seg-btn" data-bm="hillshade" aria-pressed="true">Hillshade</button>
+          <button type="button" class="bp-seg-btn" data-bm="imagery" aria-pressed="false">Imagery</button>
+        </span>
         <button type="button" class="bp-btn bp-map-max" id="map-max" aria-pressed="false" aria-label="Maximize map" title="Maximize map"><svg class="ico-expand" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><svg class="ico-restore" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg></button>
       </div>
       <div class="bp-mapwrap" id="mapwrap">
@@ -277,7 +297,8 @@
   const IMG_V = '20261024i';  // bump when the pile images in data/piles/ are re-rendered
 
   const S = { p: {}, defaults: {}, built: false, projects: new Set(), minDiam: 40,
-              t: d3.zoomIdentity, picked: null, maximized: false, show: { fs: true, units: true, proj: true } };
+              t: d3.zoomIdentity, picked: null, maximized: false, basemap: 'hillshade',
+              show: { fs: true, units: true, proj: true } };
   let P = null, U = null, L = null, A = null, geo = null, zoom = null, projList = [], colorOf = {};
 
   function prep() {
@@ -490,7 +511,7 @@
   }
 
   // ---------------------------------------------------------------- map
-  const ringsPath = (rings, px, py) => rings.map((r) => 'M' + r.map(([x, y]) => px(x).toFixed(1) + ',' + py(y).toFixed(1)).join('L') + 'Z').join('');
+  const ringsPath = (rings, px, py) => rings.map((r) => 'M' + r.map(([x, y]) => px(x).toFixed(2) + ',' + py(y).toFixed(2)).join('L') + 'Z').join('');
   const radius = (t) => Math.max(2.5, Math.min(15, Math.sqrt(Math.max(t, 0)) * 0.22));
   const pileColor = (d) => colorOf[d.project];
 
@@ -512,15 +533,17 @@
       const gy = Y1 - ((prevGeo.H / 2 - S.t.y) / S.t.k - prevGeo.oy) / prevGeo.s;
       S.t = d3.zoomIdentity.translate(W / 2 - px(gx) * S.t.k, H / 2 - py(gy) * S.t.k).scale(S.t.k);
     }
-    geo = { W, H, s, ox, oy, px, py };
+    geo = { W, H, s, ox, oy, px, py, X0, Y1 };
     const svg = d3.select('#map').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
     svg.selectAll('*').remove();
-    const root = svg.append('g').attr('class', 'root');
+    const bgHs = svg.append('g').attr('class', 'bg-hs');
     const hs = DATA.hillshade;
     if (hs) {
-      root.append('image').attr('class', 'lyr-hs').attr('href', hs.url + '?v=20261024n').attr('x', px(hs.x0)).attr('y', py(hs.y1))
+      bgHs.append('image').attr('class', 'lyr-hs').attr('href', hs.url + '?v=20261024n').attr('x', px(hs.x0)).attr('y', py(hs.y1))
         .attr('width', (hs.x1 - hs.x0) * s).attr('height', (hs.y1 - hs.y0) * s).attr('preserveAspectRatio', 'none').attr('opacity', 0.55);
     }
+    svg.append('g').attr('class', 'lyr-sat').style('display', 'none');
+    const root = svg.append('g').attr('class', 'root');
     const fs = L.find((d) => d.kind === 'fsland');
     if (fs) root.append('path').attr('class', 'lyr-fs').attr('d', ringsPath(fs.g, px, py)).attr('fill-rule', 'evenodd')
       .attr('fill', 'var(--ui-chart-status-good)').attr('fill-opacity', 0.10).attr('stroke', 'var(--ui-chart-status-good)').attr('stroke-opacity', 0.6).attr('stroke-width', 0.8);
@@ -534,9 +557,9 @@
         .append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 7)
         .attr('stroke', 'var(--color-fg)').attr('stroke-width', 1.4).attr('stroke-opacity', 0.45);
       const d = ringsPath(frame, px, py) + ringsPath(cov.g, px, py);
-      root.append('path').attr('d', d).attr('fill-rule', 'evenodd').attr('fill', 'var(--color-fg)').attr('fill-opacity', 0.28).attr('stroke', 'none');
+      root.append('path').attr('class', 'nolidar-wash').attr('d', d).attr('fill-rule', 'evenodd').attr('fill', 'var(--color-fg)').attr('fill-opacity', 0.28).attr('stroke', 'none');
       root.append('path').attr('class', 'nolidar-hatch').attr('d', d).attr('fill-rule', 'evenodd').attr('fill', 'url(#nolidar)').attr('stroke', 'none');
-      root.append('path').attr('d', ringsPath(cov.g, px, py)).attr('fill', 'none').attr('stroke', 'var(--color-fg)').attr('stroke-width', 1.2).attr('stroke-opacity', 0.7);
+      root.append('path').attr('class', 'nolidar-edge').attr('d', ringsPath(cov.g, px, py)).attr('fill', 'none').attr('stroke', 'var(--color-fg)').attr('stroke-width', 1.2).attr('stroke-opacity', 0.7);
     }
     root.append('g').attr('class', 'lyr-units').selectAll('path').data(U).join('path')
       .attr('d', (u) => ringsPath(u.g, px, py)).attr('fill-rule', 'evenodd')
@@ -559,17 +582,94 @@
     applyLayers();
   }
 
+  const SAT_URL = (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+  const SAT_MAX_Z = 19;
+
+  function updateImagery() {
+    if (!geo) return;
+    const svg = d3.select('#map');
+    const sat = svg.select('g.lyr-sat');
+    const isSat = S.basemap === 'imagery';
+    $('#mapwrap').classList.toggle('sat-on', isSat);
+    if (!isSat) {
+      sat.style('display', 'none').selectAll('image').remove();
+      return;
+    }
+    sat.style('display', null);
+    const k = S.t.k;
+    const screenToUtm = (sx, sy) => [
+      geo.X0 + ((sx - S.t.x) / k - geo.ox) / geo.s,
+      geo.Y1 - ((sy - S.t.y) / k - geo.oy) / geo.s,
+    ];
+    const utmCorners = [
+      screenToUtm(0, 0),
+      screenToUtm(geo.W, 0),
+      screenToUtm(0, geo.H),
+      screenToUtm(geo.W, geo.H),
+    ];
+    const wgsCorners = utmCorners.map(([ux, uy]) => utm10ToWgs84(ux, uy));
+    const centerLat = utm10ToWgs84(...screenToUtm(geo.W / 2, geo.H / 2))[1];
+    const mPerPx = 1 / (geo.s * k);
+    let z = Math.max(12, Math.min(SAT_MAX_Z, Math.round(Math.log2(156543.033928 * Math.cos(centerLat * Math.PI / 180) / mPerPx))));
+    let xMin, xMax, yMin, yMax;
+    while (z >= 10) {
+      const n = Math.pow(2, z);
+      const tc = wgsCorners.map(([lon, lat]) => lonlat2tile(lon, Math.max(-85, Math.min(85, lat)), z));
+      xMin = Math.max(0, Math.floor(Math.min(...tc.map((c) => c[0]))));
+      xMax = Math.min(n - 1, Math.floor(Math.max(...tc.map((c) => c[0]))));
+      yMin = Math.max(0, Math.floor(Math.min(...tc.map((c) => c[1]))));
+      yMax = Math.min(n - 1, Math.floor(Math.max(...tc.map((c) => c[1]))));
+      if ((xMax - xMin + 1) * (yMax - yMin + 1) <= 64 || z === 10) break;
+      z--;
+    }
+    const sx = (ux) => geo.px(ux) * k + S.t.x;
+    const sy = (uy) => geo.py(uy) * k + S.t.y;
+    const tiles = [];
+    for (let tx = xMin; tx <= xMax; tx++) {
+      for (let ty = yMin; ty <= yMax; ty++) {
+        const [lon00, lat00] = tile2lonlat(tx, ty, z);
+        const [lon10, lat10] = tile2lonlat(tx + 1, ty, z);
+        const [lon01, lat01] = tile2lonlat(tx, ty + 1, z);
+        const [u00x, u00y] = wgs84ToUtm10(lon00, lat00);
+        const [u10x, u10y] = wgs84ToUtm10(lon10, lat10);
+        const [u01x, u01y] = wgs84ToUtm10(lon01, lat01);
+        const p00x = sx(u00x), p00y = sy(u00y);
+        const p10x = sx(u10x), p10y = sy(u10y);
+        const p01x = sx(u01x), p01y = sy(u01y);
+        const a = (p10x - p00x) / 256, b = (p10y - p00y) / 256;
+        const c = (p01x - p00x) / 256, d = (p01y - p00y) / 256;
+        tiles.push({
+          key: `${z}/${tx}/${ty}`,
+          url: SAT_URL(z, tx, ty),
+          mat: `matrix(${a.toFixed(6)} ${b.toFixed(6)} ${c.toFixed(6)} ${d.toFixed(6)} ${p00x.toFixed(2)} ${p00y.toFixed(2)})`,
+        });
+      }
+    }
+    sat.selectAll('image').data(tiles, (d) => d.key).join(
+      (enter) => enter.append('image')
+        .attr('x', -0.5).attr('y', -0.5).attr('width', 257).attr('height', 257)
+        .attr('preserveAspectRatio', 'none')
+        .attr('href', (d) => d.url)
+        .attr('transform', (d) => d.mat),
+      (upd) => upd.attr('transform', (d) => d.mat),
+      (exit) => exit.remove()
+    );
+  }
+
   function applyZoom() {
     if (!geo) return;
     const k = S.t.k;
     const svg = d3.select('#map');
+    svg.select('g.bg-hs').attr('transform', S.t);
     svg.select('g.root').attr('transform', S.t);
     svg.select('#nolidar').attr('patternTransform', `rotate(45) scale(${1 / k})`);
+    updateImagery();
     // footprints fade in as a 20 m pile reaches ~8 px; dots shrink to markers once footprints are clear
     const fpOn = Math.max(0, Math.min(1, (k - 2.5) / 3));
-    svg.selectAll('g.fp path').attr('fill-opacity', 0.55 * fpOn).attr('stroke-opacity', fpOn).style('display', fpOn > 0 ? null : 'none');
+    const fpFillOp = (S.basemap === 'imagery' ? 0.30 : 0.55) * fpOn;
+    svg.selectAll('g.fp path').attr('fill-opacity', fpFillOp).attr('stroke-opacity', fpOn).style('display', fpOn > 0 ? null : 'none');
     svg.selectAll('g.pts circle').attr('r', (d) => (fpOn >= 1 ? 2.2 : radius(d.tons)) / k)
-      .attr('fill-opacity', fpOn >= 1 ? 0.9 : 0.85).attr('stroke-width', 0.8);
+      .attr('fill-opacity', fpOn >= 1 ? 0.9 : 0.85).attr('stroke-width', S.basemap === 'imagery' ? 1.1 : 0.8);
     if (S.picked) svg.select('.pickring').attr('cx', geo.px(S.picked.x)).attr('cy', geo.py(S.picked.y)).attr('r', (radius(S.picked.tons) + 5) / k);
     const mPerPx = 1 / (geo.s * k);
     const target = mPerPx * 100;
@@ -813,7 +913,24 @@
     projList.forEach((p) => item({ background: colorOf[p] }, 'bp-sw', p === OUTSIDE ? 'Outside unit layers' : p));
     item({ borderColor: 'var(--ui-chart-status-good)', background: 'transparent' }, 'bp-sq', 'Forest Service land');
     item({ borderColor: 'var(--color-fg)', background: 'repeating-linear-gradient(45deg, rgba(31,36,33,.55) 0 1.5px, rgba(31,36,33,.25) 1.5px 5px)' }, 'bp-sq', 'No 2026 lidar (hatched)');
+    if (S.basemap === 'imagery') {
+      const attr = document.createElement('span');
+      attr.className = 'bp-attr';
+      attr.textContent = 'Imagery: Esri / Maxar (Oct 2025, 0.3 m)';
+      lg.append(attr);
+    }
   }
+
+  document.querySelectorAll('.bp-seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const bm = btn.dataset.bm;
+      if (bm === S.basemap) return;
+      S.basemap = bm;
+      document.querySelectorAll('.bp-seg-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bm === bm)));
+      applyZoom();
+      legend();
+    });
+  });
 
   $('#z-in').addEventListener('click', () => zoom && d3.select('#map').transition().duration(reduceMotion ? 0 : 250).call(zoom.scaleBy, 2));
   $('#z-out').addEventListener('click', () => zoom && d3.select('#map').transition().duration(reduceMotion ? 0 : 250).call(zoom.scaleBy, 0.5));
@@ -882,6 +999,55 @@
     ) / cos1;
     const r2d = 180 / Math.PI;
     return [lon * r2d, lat * r2d];
+  }
+
+  // Forward Transverse Mercator (geographic lon/lat degrees -> NAD83 / GRS80 UTM Zone 10N meters)
+  function wgs84ToUtm10(lon, lat) {
+    const a = 6378137.0, f = 1 / 298.257222101, k0 = 0.9996;
+    const e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+    const phi = lat * Math.PI / 180;
+    const lam = lon * Math.PI / 180;
+    const lam0 = -123 * Math.PI / 180;
+    const sinP = Math.sin(phi), cosP = Math.cos(phi), tanP = Math.tan(phi);
+    const N = a / Math.sqrt(1 - e2 * sinP * sinP);
+    const T = tanP * tanP;
+    const C = ep2 * cosP * cosP;
+    const A = (lam - lam0) * cosP;
+    const A2 = A * A, A3 = A2 * A, A4 = A2 * A2, A5 = A4 * A, A6 = A4 * A2;
+    const e4 = e2 * e2, e6 = e4 * e2;
+    const M = a * (
+      (1 - e2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi
+      - (3 * e2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * Math.sin(2 * phi)
+      + (15 * e4 / 256 + 45 * e6 / 1024) * Math.sin(4 * phi)
+      - (35 * e6 / 3072) * Math.sin(6 * phi)
+    );
+    const x = 500000.0 + k0 * N * (
+      A + (1 - T + C) * A3 / 6
+      + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A5 / 120
+    );
+    const y = k0 * (
+      M + N * tanP * (
+        A2 / 2
+        + (5 - T + 9 * C + 4 * C * C) * A4 / 24
+        + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A6 / 720
+      )
+    );
+    return [x, y];
+  }
+
+  function tile2lonlat(tx, ty, z) {
+    const n = Math.pow(2, z);
+    const lon = tx / n * 360 - 180;
+    const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * ty / n))) * 180 / Math.PI;
+    return [lon, lat];
+  }
+
+  function lonlat2tile(lon, lat, z) {
+    const n = Math.pow(2, z);
+    const tx = (lon + 180) / 360 * n;
+    const rad = lat * Math.PI / 180;
+    const ty = (1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2 * n;
+    return [tx, ty];
   }
 
   function exportRows(piles, params) {
