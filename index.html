@@ -185,7 +185,11 @@
   const KG_PER_TON = 907.185;
   const fmt0 = d3.format(',.0f');
   const fmt1 = d3.format(',.1f');
-  const money = (v) => (v >= 1e6 ? '$' + (v / 1e6).toFixed(v >= 1e7 ? 1 : 2) + 'M' : '$' + fmt0(Math.round(v / 1e3)) + 'k');
+  const money = (v) => {
+    const sign = v < 0 ? '−' : '';
+    const av = Math.abs(v);
+    return av >= 999500 ? sign + '$' + (av / 1e6).toFixed(av >= 1e7 ? 1 : 2) + 'M' : sign + '$' + fmt0(Math.round(av / 1e3)) + 'k';
+  };
   const parseG = (g) => (typeof g === 'string' ? JSON.parse(g) : g || []);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const OUTSIDE = 'outside units';
@@ -244,7 +248,7 @@
   const showVal = (a, v) => {
     if (a.key === 'diesel') return '$' + v.toFixed(2) + '/gal · off-road $' + offroad(v).toFixed(2);
     if (a.key === 'gate_price') return v === 0 ? 'no credit' : (v > 0 ? 'pays $' : 'charges $') + fmt0(Math.abs(v)) + ' /dry t';
-    if (a.unit === '$/run-h' || a.unit === '$/h' || a.unit === '$/dry t' || a.unit === '$/day') return '$' + fmt0(v) + ' ' + a.unit.slice(2);
+    if (a.unit === '$/run-h' || a.unit === '$/h' || a.unit === '$/dry t' || a.unit === '$/day') return '$' + fmt0(v) + a.unit.slice(1);
     if (a.unit === '$') return '$' + fmt0(v);
     if (a.unit === '$/gal') return '$' + v.toFixed(2) + '/gal';
     const s = a.step < 1 ? d3.format(a.step < 0.1 ? '.2f' : '.1f')(v) : fmt0(v);
@@ -351,6 +355,8 @@
   $('#reset').addEventListener('click', () => {
     Object.assign(S.p, S.defaults);
     A.forEach((a) => { const i = document.getElementById('s-' + a.key); if (i) i.value = a.def; const o = document.getElementById('o-' + a.key); if (o) o.textContent = showVal(a, a.def); });
+    const d = document.getElementById('dest');
+    if (d) d.value = [...d.options].some((o) => o.value === String(S.p.haul_miles)) ? String(S.p.haul_miles) : '';
     S.minDiam = 40; $('#f-mindiam').value = 40; $('#o-mindiam').textContent = '40 ft';
     projList.forEach((p, i) => { S.projects.add(p); const c = document.getElementById('p-' + i); if (c) c.checked = true; });
     update();
@@ -378,7 +384,9 @@
     const haulPerTon = (p.truck_rate * tripH + dRoad * (2 * p.haul_miles / p.truck_mpg + p.truck_idle_gal)) / p.load_bdt;
     const ghPerTon = (grindPerTon + haulPerTon) * (1 + p.markup / 100) - p.gate_price;
     const moveIn = dRoad * p.move_gal;
-    const fireDay = p.fire_support + dRoad * p.fire_gal_day;
+    const fireDay = p.fire_support > 0 ? Math.max(0, p.fire_support + dRoad * p.fire_gal_day) : 0;
+    const gmobUnit = p.grind_mob > 0 ? Math.max(0, p.grind_mob + moveIn) : 0;
+    const cmobUnit = p.carb_mob > 0 ? Math.max(0, p.carb_mob + moveIn) : 0;
     const carbHour = p.carb_cost + dOff * p.carb_gal_h;
     const tripsPerTruckDay = Math.max(1, Math.floor(11 / tripH));
     const calc = (rows) => {
@@ -386,13 +394,14 @@
       const nproj = new Set(rows.map((d) => d.project)).size;
       const loads = T / p.load_bdt;
       const gdays = Math.max(T / (p.grind_rate * p.grind_hours), loads / (p.trucks * tripsPerTruckDay));
-      const gcost = T * ghPerTon + (rows.length ? (p.grind_mob + moveIn) * nproj : 0);
+      const gmob = rows.length ? gmobUnit * nproj : 0;
+      const gcost = T * ghPerTon + gmob;
       const runh = T / p.carb_rate;
       const days = runh / p.carb_hours / p.carb_units;
-      const ccost = runh * carbHour + (rows.length ? (p.carb_mob + moveIn) * p.carb_units * nproj : 0)
-        + fireDay * days * p.carb_units;
+      const cmob = rows.length ? cmobUnit * p.carb_units * nproj : 0;
+      const ccost = runh * carbHour + cmob + fireDay * days * p.carb_units;
       return { n: rows.length, T, lo: T * 0.15 / p.packing_ratio, hi: T * 0.25 / p.packing_ratio, runh, days,
-               seasons: days / p.season_days, ccost, gcost, gdays, loads, char: T * p.biochar_yield / 100 };
+               seasons: days / p.season_days, ccost, gcost, gmob, cmob, gdays, loads, char: T * p.biochar_yield / 100 };
     };
     const sel = P.filter((d) => d.sel);
     return { all: calc(sel), byProject: projList.map((pr) => ({ project: pr, ...calc(sel.filter((d) => d.project === pr)) })),
@@ -608,16 +617,18 @@
       nameCell.prepend(sw);
       const ac = unitAc[r.project] || 0, wl = withL[r.project] || 0;
       const f = wl > 0 ? ac / wl : 1;
+      const gAll = r.n ? (r.gcost - r.gmob) * f + r.gmob : 0;
+      const cAll = r.n ? (r.ccost - r.cmob) * f + r.cmob : 0;
       all.ac += ac; all.wl += wl;
-      if (S.projects.has(r.project)) { all.sac += ac; all.swl += wl; } all.T += r.T * f; all.g += r.gcost * f; all.c += r.ccost * f;
+      if (S.projects.has(r.project)) { all.sac += ac; all.swl += wl; } all.T += r.T * f; all.g += gAll; all.c += cAll;
       tr.append(nameCell, td(fmt0(r.n), 1), td(ac ? fmt0(ac) : '—', 1), td(ac ? `${fmt0(100 * wl / ac)}%` : '—', 1),
         td(fmt0(r.T), 1), td(r.n ? money(r.gcost) : '—', 1), td(fmt0(r.days), 1), td(r.n ? money(r.ccost) : '—', 1),
-        td(fmt0(r.T * f), 1), td(r.n ? money(r.gcost * f) : '—', 1), td(r.n ? money(r.ccost * f) : '—', 1));
+        td(fmt0(r.T * f), 1), td(r.n ? money(gAll) : '—', 1), td(r.n ? money(cAll) : '—', 1));
       tb.append(tr);
     });
     const tot = document.createElement('tr');
     tot.className = 'tot';
-    tot.append(td('All selected'), td(fmt0(a.n), 1), td(fmt0(all.ac), 1), td(`${fmt0(100 * all.wl / all.ac)}%`, 1),
+    tot.append(td('All selected'), td(fmt0(a.n), 1), td(all.sac ? fmt0(all.sac) : '0', 1), td(all.sac ? `${fmt0(100 * all.swl / all.sac)}%` : '—', 1),
       td(fmt0(a.T), 1), td(money(a.gcost), 1), td(fmt0(a.days), 1), td(money(a.ccost), 1),
       td(fmt0(all.T), 1), td(money(all.g), 1), td(money(all.c), 1));
     tb.append(tot);
@@ -630,6 +641,11 @@
     allLine($('#k-gcost-all'), all.g);
     allLine($('#k-ccost-all'), all.c);
 
+    if (S.picked && !S.picked.sel) {
+      S.picked = null;
+      $('#pick').hidden = true;
+      d3.select('#map .pickring').attr('r', 0);
+    }
     loadCost(sc);
     legend();
     stylePiles();
@@ -642,14 +658,14 @@
     const grind = sc.grindPerTon * p.load_bdt;
     const haul = sc.haulPerTon * p.load_bdt;
     const markup = (grind + haul) * p.markup / 100;
-    const fixed = a.loads ? (a.gcost - a.T * sc.ghPerTon) / a.loads : 0;
+    const fixed = a.loads ? a.gmob / a.loads : 0;
     const gate = p.gate_price * p.load_bdt;             // > 0: plant pays (credit), < 0: tipping fee
     const parts = [['Grind and load', grind], ['Haul', haul], ['Overhead and profit', markup], ['Move-ins', fixed]];
     if (gate < 0) parts.push(['Tipping fee', -gate]);
     costBar('load-cost', 'Cost per chip-van load', parts, a.loads > 0, Math.max(gate, 0), 'Less plant payment');
     const run = sc.carbHour * p.carb_hours * p.carb_units;
     const fire = sc.fireDay * p.carb_units;
-    const mob = a.days ? (a.ccost - a.runh * sc.carbHour - sc.fireDay * a.days * p.carb_units) / a.days : 0;
+    const mob = a.days ? a.cmob / a.days : 0;
     costBar('day-cost', `Cost per working day (${p.carb_units} machine${p.carb_units > 1 ? 's' : ''})`,
             [['Carbonator run time', run], ['Fire support', fire], ['Move-ins', mob]], a.days > 0, 0, '');
   }
@@ -661,7 +677,7 @@
     if (!box) return;
     parts = parts.map((d, i) => [d[0], d[1], SHADES[i]]);
     const total = d3.sum(parts, (d) => d[1]) - credit;
-    const usd = (v) => '$' + fmt0(v);
+    const usd = (v) => (v < 0 ? '−$' : '$') + fmt0(Math.abs(v));
     box.replaceChildren();
     const head = document.createElement('div');
     head.className = 'lt';
@@ -671,10 +687,11 @@
     const bar = document.createElement('div');
     bar.className = 'bar';
     bar.setAttribute('role', 'img');
-    bar.setAttribute('aria-label', 'Cost per load: ' + parts.map((d) => `${d[0]} ${usd(d[1])}`).join(', '));
+    bar.setAttribute('aria-label', title + ': ' + parts.map((d) => `${d[0]} ${usd(d[1])}`).join(', '));
     const ul = document.createElement('ul');
     parts.forEach(([name, val, op]) => {
       const seg = document.createElement('span');
+      if (val <= 0) seg.style.display = 'none';
       seg.style.flex = `${Math.max(val, 0)} 0 0`;
       seg.style.opacity = op;
       const li = document.createElement('li');
