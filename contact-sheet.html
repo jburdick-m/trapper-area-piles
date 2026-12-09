@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact Sheet — Trapper Area Piles</title>
+<meta name="description" content="Side-by-side 3D Feb 2026 LiDAR renders and Oct 2025 Maxar 0.31 m satellite imagery for all 212 mapped Trapper area burn piles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:wght@400&display=swap">
+<style>
+  :root {
+    --font-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --color-bg: #f4f2ee; --color-panel: #ffffff; --color-fg: #1f2421; --color-fg-muted: #5d665f;
+    --color-border-line: #dcd8cf; --color-warn: #9a6a00; --color-bad: #b3261e;
+    --ui-surface-popover: #ffffff; --ui-border: #cfcac0;
+    --ui-gap-xs: 4px; --ui-gap-sm: 8px; --ui-gap-md: 14px; --ui-gap-lg: 20px;
+    --ui-pad-xs: 4px; --ui-pad-sm: 8px; --ui-pad-md: 12px; --ui-pad-lg: 16px; --ui-radius: 8px;
+    --ui-font-size-caption: 0.8rem; --ui-font-size-body: 0.95rem;
+    --ui-font-size-title: 1.8rem; --ui-font-weight-medium: 600;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--color-bg); color: var(--color-fg); font-family: var(--font-sans); font-size: 15px; }
+  .page { max-width: 1440px; margin: 0 auto; padding-block: 22px 44px;
+          padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+          display: flex; flex-direction: column; gap: var(--ui-gap-md); }
+
+  .cs-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-gap-sm) var(--ui-gap-md); }
+  .cs-head-left { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ui-gap-sm) var(--ui-gap-md); }
+  h1 { font-family: var(--font-serif); font-weight: 400; font-size: var(--ui-font-size-title); margin: 0; }
+  .cs-sub { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); margin: 0; }
+  .cs-err { color: var(--color-bad); margin: 6px 0 0; }
+
+  .bp-btn { font: inherit; font-size: var(--ui-font-size-caption); background: var(--ui-surface-popover); color: var(--color-fg);
+            border: 1px solid var(--ui-border); border-radius: var(--ui-radius); padding: 4px 10px; line-height: 1.35;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; }
+  .bp-btn:hover { background: var(--color-bg); border-color: var(--color-fg-muted); }
+  .bp-btn:focus-visible, .cs-controls select:focus-visible, .cs-controls input:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+
+  .cs-bar { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius);
+            padding: var(--ui-pad-sm) var(--ui-pad-md); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+            font-size: var(--ui-font-size-caption); }
+  .cs-bar label { display: inline-flex; align-items: center; gap: 6px; color: var(--color-fg-muted); white-space: nowrap; }
+  .cs-bar select, .cs-bar input[type="search"] {
+    font: inherit; color: var(--color-fg); background: var(--ui-surface-popover);
+    border: 1px solid var(--ui-border); border-radius: var(--ui-radius); padding: 4px 8px; line-height: 1.3;
+  }
+  .cs-bar input[type="search"] { width: 10.5rem; }
+  .cs-bar label.cs-check { color: var(--color-fg); cursor: pointer; }
+  .cs-bar .cs-right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .cs-count { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+
+  .cs-meta-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px;
+                 font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
+  #cs-print-count { display: none; }
+
+  .cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 37rem), 1fr)); gap: var(--ui-gap-md); }
+  .cs-grid.hide-fp .cs-fp { display: none; }
+
+  .cs-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius);
+             padding: var(--ui-pad-md); display: flex; flex-direction: column; gap: var(--ui-gap-sm); min-width: 0; }
+  .cs-ch { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px;
+           font-size: var(--ui-font-size-caption); font-variant-numeric: tabular-nums; line-height: 1.35; }
+  .cs-ch-title { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }
+  .cs-ch-title b { font-weight: var(--ui-font-weight-medium); color: var(--color-fg); }
+  .cs-ch-title span { color: var(--color-fg-muted); }
+  .cs-dot { width: 0.65rem; height: 0.65rem; border-radius: 50%; display: inline-block; flex: none; }
+  .cs-badges { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .cs-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 0.72rem; font-weight: var(--ui-font-weight-medium);
+              border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); white-space: nowrap; }
+  .cs-badge.ml { color: #2f6c9e; border-color: #b7cfe3; background: #f2f7fb; }
+  .cs-badge.tall { color: var(--color-warn); border-color: #e4cfa0; background: #fdf8eb; }
+
+  .cs-pair { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--ui-gap-sm); align-items: stretch; }
+  @media (max-width: 560px) { .cs-pair { grid-template-columns: 1fr; } }
+
+  .cs-pane { position: relative; border: 1px solid var(--color-border-line); border-radius: 6px; overflow: hidden;
+             background: #ffffff; display: flex; align-items: center; justify-content: center; }
+  .cs-pane.lidar { min-height: 180px; }
+  .cs-pane.lidar img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .cs-pane.lidar .cs-nol { padding: 16px; text-align: center; font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
+  .cs-pane.sat { background: #1d261e; aspect-ratio: 1 / 1; }
+  .cs-pane.sat svg { display: block; width: 100%; height: 100%; }
+  .cs-tag { position: absolute; top: 5px; left: 5px; font-size: 0.7rem; line-height: 1.2; padding: 2px 6px;
+            border-radius: 4px; pointer-events: none; }
+  .cs-pane.lidar .cs-tag { background: rgba(255, 255, 255, .86); color: var(--color-fg-muted); border: 1px solid var(--color-border-line); }
+  .cs-pane.sat .cs-tag { background: rgba(20, 24, 21, .68); color: #f4f2ee; }
+
+  .cs-empty { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius);
+              padding: 28px; text-align: center; color: var(--color-fg-muted); }
+
+  @media print {
+    body { background: #ffffff; font-size: 12px; }
+    .page { max-width: none; padding: 0; gap: 10px; }
+    .cs-controls, .cs-back { display: none !important; }
+    #cs-print-count { display: inline; }
+    .cs-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cs-card { break-inside: avoid; page-break-inside: avoid; padding: 8px; gap: 6px; border-color: #cfcac0; }
+    .cs-pane.lidar { min-height: 0; }
+    h1 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="cs-head-row">
+      <div class="cs-head-left">
+        <a class="bp-btn cs-back" href="index.html">← Back to map</a>
+        <h1>Trapper area piles — contact sheet</h1>
+      </div>
+      <span class="cs-sub">Imagery: Esri / Maxar Vivid (Oct 2025, 0.31 m)</span>
+    </div>
+    <p class="cs-err" id="load-error" hidden></p>
+  </header>
+
+  <div class="cs-bar cs-controls" role="region" aria-label="Filter and sort piles">
+    <label>Project
+      <select id="f-proj">
+        <option value="">All projects</option>
+        <option value="Graveyard">Graveyard</option>
+        <option value="Sleighville">Sleighville</option>
+        <option value="Alaska Peak">Alaska Peak</option>
+        <option value="Pike-Magnus">Pike-Magnus</option>
+      </select>
+    </label>
+    <label>Category
+      <select id="f-cat">
+        <option value="">All piles</option>
+        <option value="ml">ML-added</option>
+        <option value="tall">Tall QA (h/d &gt; 0.40)</option>
+      </select>
+    </label>
+    <label>Sort
+      <select id="f-sort">
+        <option value="vol">Volume desc</option>
+        <option value="id">Pile ID</option>
+        <option value="proj">Project</option>
+        <option value="hd">Height/Diam desc</option>
+      </select>
+    </label>
+    <label>Search
+      <input type="search" id="f-q" placeholder="ID or unit…">
+    </label>
+    <label class="cs-check"><input type="checkbox" id="f-fp" checked> Footprints</label>
+    <div class="cs-right">
+      <span class="cs-count" id="cs-count">—</span>
+      <button type="button" class="bp-btn" id="btn-print">Print</button>
+    </div>
+  </div>
+
+  <div class="cs-meta-bar">
+    <span>Left: Feb 4, 2026 ASO LiDAR 3D view with 53 ft chip van for scale · Right: Oct 2025 Esri / Maxar World Imagery (z=19, NAD83 / UTM 10N)</span>
+    <span id="cs-print-count"></span>
+  </div>
+
+  <main class="cs-grid" id="grid" aria-live="polite"></main>
+</div>
+
+<script>
+(() => {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const IMG_V = '20261024i';
+  const DATA_V = '20261024n';
+  const SAT_Z = 19;
+  const SAT_URL = (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+  const PROJ_COLOR = {
+    'Pike-Magnus': '#2f6c9e',
+    'Graveyard': '#c46a2b',
+    'Sleighville': '#4f8a3c',
+    'Alaska Peak': '#8b4f9f',
+  };
+  const $ = (s) => document.querySelector(s);
+  const parseG = (g) => (typeof g === 'string' ? JSON.parse(g) : g || []);
+  const fmtInt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+
+  // Inverse Transverse Mercator (NAD83 / GRS80 UTM Zone 10N -> geographic lon/lat degrees)
+  function utm10ToWgs84(x, y) {
+    const a = 6378137.0, f = 1 / 298.257222101, k0 = 0.9996;
+    const e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+    const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+    const M = y / k0;
+    const mu = M / (a * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256));
+    const phi1 = mu
+      + (3 * e1 / 2 - 27 * e1 * e1 * e1 / 32) * Math.sin(2 * mu)
+      + (21 * e1 * e1 / 16 - 55 * e1 * e1 * e1 * e1 / 32) * Math.sin(4 * mu)
+      + (151 * e1 * e1 * e1 / 96) * Math.sin(6 * mu)
+      + (1097 * e1 * e1 * e1 * e1 / 512) * Math.sin(8 * mu);
+    const sin1 = Math.sin(phi1), cos1 = Math.cos(phi1), tan1 = Math.tan(phi1);
+    const N1 = a / Math.sqrt(1 - e2 * sin1 * sin1);
+    const T1 = tan1 * tan1;
+    const C1 = ep2 * cos1 * cos1;
+    const R1 = a * (1 - e2) / Math.pow(1 - e2 * sin1 * sin1, 1.5);
+    const D = (x - 500000.0) / (N1 * k0);
+    const D2 = D * D, D3 = D2 * D, D4 = D2 * D2, D5 = D4 * D, D6 = D4 * D2;
+    const lat = phi1 - (N1 * tan1 / R1) * (
+      D2 / 2
+      - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * D4 / 24
+      + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * D6 / 720
+    );
+    const lon = (-123 * Math.PI / 180) + (
+      D
+      - (1 + 2 * T1 + C1) * D3 / 6
+      + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * D5 / 120
+    ) / cos1;
+    const r2d = 180 / Math.PI;
+    return [lon * r2d, lat * r2d];
+  }
+
+  // Forward Transverse Mercator (geographic lon/lat degrees -> NAD83 / GRS80 UTM Zone 10N meters)
+  function wgs84ToUtm10(lon, lat) {
+    const a = 6378137.0, f = 1 / 298.257222101, k0 = 0.9996;
+    const e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+    const phi = lat * Math.PI / 180;
+    const lam = lon * Math.PI / 180;
+    const lam0 = -123 * Math.PI / 180;
+    const sinP = Math.sin(phi), cosP = Math.cos(phi), tanP = Math.tan(phi);
+    const N = a / Math.sqrt(1 - e2 * sinP * sinP);
+    const T = tanP * tanP;
+    const C = ep2 * cosP * cosP;
+    const A = (lam - lam0) * cosP;
+    const A2 = A * A, A3 = A2 * A, A4 = A2 * A2, A5 = A4 * A, A6 = A4 * A2;
+    const e4 = e2 * e2, e6 = e4 * e2;
+    const M = a * (
+      (1 - e2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi
+      - (3 * e2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * Math.sin(2 * phi)
+      + (15 * e4 / 256 + 45 * e6 / 1024) * Math.sin(4 * phi)
+      - (35 * e6 / 3072) * Math.sin(6 * phi)
+    );
+    const x = 500000.0 + k0 * N * (
+      A + (1 - T + C) * A3 / 6
+      + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A5 / 120
+    );
+    const y = k0 * (
+      M + N * tanP * (
+        A2 / 2
+        + (5 - T + 9 * C + 4 * C * C) * A4 / 24
+        + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A6 / 720
+      )
+    );
+    return [x, y];
+  }
+
+  function tile2lonlat(tx, ty, z) {
+    const n = Math.pow(2, z);
+    return [tx / n * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * ty / n))) * 180 / Math.PI];
+  }
+
+  function lonlat2tile(lon, lat, z) {
+    const n = Math.pow(2, z);
+    const rad = lat * Math.PI / 180;
+    return [(lon + 180) / 360 * n, (1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2 * n];
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    return el;
+  }
+
+  function hydrateSatSvg(svg, p) {
+    if (svg.dataset.hydrated) return;
+    svg.dataset.hydrated = '1';
+    const W = 320, H = 320;
+    const diamM = p.diam * 0.3048;
+    const winM = Math.max(64, diamM * 2.6);
+    const half = winM / 2;
+    const x0 = p.x - half, x1 = p.x + half;
+    const y0 = p.y - half, y1 = p.y + half;
+    const s = W / winM;
+    const px = (ux) => (ux - x0) * s;
+    const py = (uy) => (y1 - uy) * s;
+
+    const corners = [
+      utm10ToWgs84(x0, y1),
+      utm10ToWgs84(x1, y1),
+      utm10ToWgs84(x0, y0),
+      utm10ToWgs84(x1, y0),
+    ].map(([lon, lat]) => lonlat2tile(lon, lat, SAT_Z));
+
+    const n = Math.pow(2, SAT_Z);
+    const txMin = Math.max(0, Math.floor(Math.min(...corners.map((c) => c[0]))));
+    const txMax = Math.min(n - 1, Math.floor(Math.max(...corners.map((c) => c[0]))));
+    const tyMin = Math.max(0, Math.floor(Math.min(...corners.map((c) => c[1]))));
+    const tyMax = Math.min(n - 1, Math.floor(Math.max(...corners.map((c) => c[1]))));
+
+    const tilesG = svg.querySelector('.cs-tiles');
+    for (let tx = txMin; tx <= txMax; tx++) {
+      for (let ty = tyMin; ty <= tyMax; ty++) {
+        const [u00x, u00y] = wgs84ToUtm10(...tile2lonlat(tx, ty, SAT_Z));
+        const [u10x, u10y] = wgs84ToUtm10(...tile2lonlat(tx + 1, ty, SAT_Z));
+        const [u01x, u01y] = wgs84ToUtm10(...tile2lonlat(tx, ty + 1, SAT_Z));
+        const p00x = px(u00x), p00y = py(u00y);
+        const p10x = px(u10x), p10y = py(u10y);
+        const p01x = px(u01x), p01y = py(u01y);
+        const a = (p10x - p00x) / 256, b = (p10y - p00y) / 256;
+        const c = (p01x - p00x) / 256, d = (p01y - p00y) / 256;
+        tilesG.append(svgEl('image', {
+          x: -0.5, y: -0.5, width: 257, height: 257,
+          preserveAspectRatio: 'none',
+          href: SAT_URL(SAT_Z, tx, ty),
+          transform: `matrix(${a.toFixed(6)} ${b.toFixed(6)} ${c.toFixed(6)} ${d.toFixed(6)} ${p00x.toFixed(2)} ${p00y.toFixed(2)})`,
+        }));
+      }
+    }
+  }
+
+  function buildCard(p) {
+    const card = document.createElement('article');
+    card.className = 'cs-card';
+    card.dataset.id = String(p.id);
+
+    const head = document.createElement('div');
+    head.className = 'cs-ch';
+    const title = document.createElement('div');
+    title.className = 'cs-ch-title';
+    const dot = document.createElement('span');
+    dot.className = 'cs-dot';
+    dot.style.background = PROJ_COLOR[p.project] || '#5d665f';
+    const b = document.createElement('b');
+    b.textContent = `Pile #${p.id}`;
+    const loc = p.unit && p.unit !== p.project ? `${p.project} unit ${p.unit}` : p.project;
+    const stats = document.createElement('span');
+    stats.textContent = `· ${loc} · ${p.diam.toFixed(0)} ft × ${p.hmax.toFixed(0)} ft · ${fmtInt.format(Math.round(p.vol))} m³`;
+    title.append(dot, b, stats);
+
+    const badges = document.createElement('div');
+    badges.className = 'cs-badges';
+    if (p.added) {
+      const s = document.createElement('span');
+      s.className = 'cs-badge ml';
+      s.textContent = 'ML-added';
+      badges.append(s);
+    }
+    if (p.tall) {
+      const s = document.createElement('span');
+      s.className = 'cs-badge tall';
+      s.textContent = `Tall QA (${p.hd.toFixed(2)})`;
+      badges.append(s);
+    }
+    head.append(title, badges);
+
+    const pair = document.createElement('div');
+    pair.className = 'cs-pair';
+
+    // Left: 3D LiDAR render
+    const lidarPane = document.createElement('div');
+    lidarPane.className = 'cs-pane lidar';
+    const img = document.createElement('img');
+    img.src = `data/piles/pile_${p.id}.webp?v=${IMG_V}`;
+    img.alt = `3D Feb 2026 LiDAR render of pile ${p.id}`;
+    img.loading = 'lazy';
+    img.addEventListener('error', () => {
+      img.remove();
+      const m = document.createElement('div');
+      m.className = 'cs-nol';
+      m.textContent = '3D view unavailable';
+      lidarPane.append(m);
+    });
+    const lTag = document.createElement('span');
+    lTag.className = 'cs-tag';
+    lTag.textContent = '3D LiDAR (Feb 2026)';
+    lidarPane.append(img, lTag);
+
+    // Right: Live Esri/Maxar z=19 SVG with footprint, 20 m scale bar, and N indicator
+    const satPane = document.createElement('div');
+    satPane.className = 'cs-pane sat';
+    const W = 320, H = 320;
+    const diamM = p.diam * 0.3048;
+    const winM = Math.max(64, diamM * 2.6);
+    const half = winM / 2;
+    const x0 = p.x - half, y1 = p.y + half;
+    const s = W / winM;
+    const px = (ux) => (ux - x0) * s;
+    const py = (uy) => (y1 - uy) * s;
+
+    const svg = svgEl('svg', {
+      viewBox: `0 0 ${W} ${H}`,
+      role: 'img',
+      'aria-label': `Oct 2025 Maxar satellite imagery around pile ${p.id}`,
+    });
+    svg.append(svgEl('g', { class: 'cs-tiles' }));
+
+    const dPath = p.g.map((r) => 'M' + r.map(([ux, uy]) => px(ux).toFixed(2) + ',' + py(uy).toFixed(2)).join('L') + 'Z').join('');
+    if (dPath) {
+      const fpG = svgEl('g', { class: 'cs-fp' });
+      fpG.append(svgEl('path', { d: dPath, 'fill-rule': 'evenodd', fill: 'none', stroke: 'rgba(0,0,0,0.75)', 'stroke-width': 3.6, 'stroke-linejoin': 'round' }));
+      fpG.append(svgEl('path', { d: dPath, 'fill-rule': 'evenodd', fill: 'rgba(250,204,21,0.14)', stroke: '#fde047', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+      svg.append(fpG);
+    }
+
+    // 20 m scale bar (bottom-left)
+    const sbW = 20 * s;
+    const sbG = svgEl('g', { transform: `translate(10,${H - 12})` });
+    sbG.append(svgEl('rect', { x: -4, y: -15, width: sbW + 8, height: 21, rx: 3, fill: 'rgba(20,24,21,0.70)' }));
+    sbG.append(svgEl('line', { x1: 0, x2: sbW.toFixed(1), y1: 0, y2: 0, stroke: '#ffffff', 'stroke-width': 2 }));
+    sbG.append(svgEl('line', { x1: 0, x2: 0, y1: -3, y2: 1, stroke: '#ffffff', 'stroke-width': 1.5 }));
+    sbG.append(svgEl('line', { x1: sbW.toFixed(1), x2: sbW.toFixed(1), y1: -3, y2: 1, stroke: '#ffffff', 'stroke-width': 1.5 }));
+    const sbTxt = svgEl('text', { x: 0, y: -4, fill: '#ffffff', 'font-size': 10, 'font-family': 'Source Sans 3, system-ui, sans-serif' });
+    sbTxt.textContent = '20 m';
+    sbG.append(sbTxt);
+    svg.append(sbG);
+
+    // North indicator (top-right)
+    const nG = svgEl('g', { transform: `translate(${W - 26},10)` });
+    nG.append(svgEl('rect', { x: 0, y: 0, width: 18, height: 26, rx: 3, fill: 'rgba(20,24,21,0.70)' }));
+    nG.append(svgEl('path', { d: 'M9 4 L12.5 11.5 L9 9.8 L5.5 11.5 Z', fill: '#ffffff' }));
+    const nTxt = svgEl('text', { x: 9, y: 22.5, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': 10, 'font-weight': 600, 'font-family': 'Source Sans 3, system-ui, sans-serif' });
+    nTxt.textContent = 'N';
+    nG.append(nTxt);
+    svg.append(nG);
+
+    const sTag = document.createElement('span');
+    sTag.className = 'cs-tag';
+    sTag.textContent = 'Imagery (Oct 2025)';
+    satPane.append(svg, sTag);
+
+    pair.append(lidarPane, satPane);
+    card.append(head, pair);
+    card._satSvg = svg;
+    card._pile = p;
+    return card;
+  }
+
+  let PILES = [];
+  const cardsById = new Map();
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const card = entry.target;
+      hydrateSatSvg(card._satSvg, card._pile);
+      io.unobserve(card);
+    }
+  }, { rootMargin: '350px 0px' });
+
+  function render() {
+    const proj = $('#f-proj').value;
+    const cat = $('#f-cat').value;
+    const sort = $('#f-sort').value;
+    const q = $('#f-q').value.trim().toLowerCase();
+
+    const rows = PILES.filter((p) => {
+      if (proj && p.project !== proj) return false;
+      if (cat === 'ml' && !p.added) return false;
+      if (cat === 'tall' && !p.tall) return false;
+      if (q) {
+        const hay = `${p.id} #${p.id} ${p.unit} ${p.project}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    rows.sort((a, b) => {
+      if (sort === 'id') return a.id - b.id;
+      if (sort === 'proj') return a.project.localeCompare(b.project) || b.vol - a.vol;
+      if (sort === 'hd') return b.hd - a.hd || b.vol - a.vol;
+      return b.vol - a.vol;
+    });
+
+    const grid = $('#grid');
+    if (!rows.length) {
+      const empty = document.createElement('div');
+      empty.className = 'cs-empty';
+      empty.textContent = 'No piles match the current filter.';
+      grid.replaceChildren(empty);
+    } else {
+      const frag = document.createDocumentFragment();
+      for (const p of rows) {
+        const card = cardsById.get(p.id);
+        frag.append(card);
+        if (!card._satSvg.dataset.hydrated) io.observe(card);
+      }
+      grid.replaceChildren(frag);
+    }
+    const label = `Showing ${rows.length} of ${PILES.length} piles`;
+    $('#cs-count').textContent = label;
+    $('#cs-print-count').textContent = label;
+  }
+
+  ['#f-proj', '#f-cat', '#f-sort'].forEach((s) => $(s).addEventListener('change', render));
+  $('#f-q').addEventListener('input', render);
+  $('#f-fp').addEventListener('change', (e) => $('#grid').classList.toggle('hide-fp', !e.target.checked));
+  $('#btn-print').addEventListener('click', () => {
+    document.querySelectorAll('#grid .cs-card').forEach((card) => {
+      hydrateSatSvg(card._satSvg, card._pile);
+      const im = card.querySelector('img');
+      if (im) im.loading = 'eager';
+    });
+    window.print();
+  });
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll('#grid .cs-card').forEach((card) => hydrateSatSvg(card._satSvg, card._pile));
+  });
+
+  fetch(`data/piles.json?v=${DATA_V}`)
+    .then((r) => { if (!r.ok) throw new Error(`piles.json: ${r.status}`); return r.json(); })
+    .then((raw) => {
+      PILES = raw.map((r) => {
+        const diam = Number(r.diam_ft), hmax = Number(r.hmax_ft);
+        const hd = diam > 0 ? hmax / diam : 0;
+        return {
+          id: Number(r.pile_id),
+          project: r.project,
+          unit: r.unit || '',
+          diam, hmax, hd,
+          tall: hd > 0.40,
+          vol: Number(r.vol_m3),
+          added: Boolean(r.added),
+          x: Number(r.x),
+          y: Number(r.y),
+          g: parseG(r.geom),
+        };
+      });
+      for (const p of PILES) cardsById.set(p.id, buildCard(p));
+      render();
+    })
+    .catch((err) => {
+      const e = $('#load-error');
+      e.hidden = false;
+      e.textContent = 'Could not load pile data (' + err.message + '). Open this page from a web server.';
+    });
+})();
+</script>
+</body>
+</html>
