@@ -48,12 +48,23 @@
   @media (max-width: 900px) { .bp-main { grid-template-columns: minmax(0, 1fr); } }
   .bp-maptools { display: flex; flex-wrap: wrap; gap: var(--ui-gap-sm) var(--ui-gap-md); margin: var(--ui-gap-md) 0 var(--ui-gap-sm); font-size: var(--ui-font-size-caption); align-items: center; }
   .bp-maptools label { display: inline-flex; gap: var(--ui-gap-xs); align-items: center; cursor: pointer; }
+  .bp-map-max { margin-left: auto; }
+  .page.bp-max { max-width: 1800px; }
+  .bp-max #kpis, .bp-max #controls { display: none; }
+  .bp-max .bp-main { grid-template-columns: minmax(0, 1fr); }
+  .bp-max .bp-pick figure img { max-width: 1000px; }
     .bp-mapwrap { position: relative; border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); overflow: hidden; background: var(--color-bg); min-height: 20rem; }
   .bp-mapwrap svg { display: block; width: 100%; cursor: default; touch-action: none; }
   .bp-mapwrap path, .bp-mapwrap circle { vector-effect: non-scaling-stroke; }
   .bp-zoom { position: absolute; top: var(--ui-pad-sm); right: var(--ui-pad-sm); display: flex; flex-direction: column; gap: 2px; }
+  .bp-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-gap-sm) var(--ui-gap-md); }
+  .bp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .bp-zoom button, .bp-btn { font: inherit; font-size: var(--ui-font-size-caption); background: var(--ui-surface-popover); color: var(--color-fg); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); padding: 2px var(--ui-pad-sm); cursor: pointer; min-width: 2rem; }
-  .bp-zoom button:focus-visible, .bp-btn:focus-visible, .bp input:focus-visible, .bp tr:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+  .bp-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; }
+  .bp-actions .bp-btn { padding: 4px 10px; line-height: 1.35; }
+  .bp-zoom button:hover:not(:disabled), .bp-btn:hover:not(:disabled) { background: var(--color-bg); border-color: var(--color-fg-muted); }
+  .bp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .bp-zoom button:focus-visible, .bp-btn:focus-visible, .bp input:focus-visible, .bp tr:focus-visible, .bp-modal a:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
   .bp-tip { position: absolute; pointer-events: none; background: var(--ui-surface-popover); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow-popover); padding: var(--ui-pad-xs) var(--ui-pad-sm); font-size: var(--ui-font-size-caption); max-width: 17rem; z-index: 2; }
   .bp-tip .t1 { color: var(--ui-text-secondary); }
   .bp-tip div { font-variant-numeric: tabular-nums; }
@@ -109,13 +120,35 @@
   .bp-chip.warn { color: var(--color-warn); }
   .bp-chip.bad { color: var(--color-bad); }
   .bp-foot { color: var(--color-fg-muted); font-size: var(--ui-font-size-caption); margin: 0; max-width: 90ch; }
+  .bp-modal { padding: 0; border: 1px solid var(--color-border-line); border-radius: var(--ui-radius); background: var(--color-panel); color: var(--color-fg); box-shadow: 0 12px 32px rgba(0, 0, 0, .18); max-width: min(44rem, calc(100vw - 32px)); max-height: min(85vh, 52rem); width: 100%; overflow: hidden; }
+  .bp-modal[open] { display: flex; flex-direction: column; }
+  .bp-modal::backdrop { background: rgba(31, 36, 33, .42); }
+  .bp-modal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-gap-md); padding: var(--ui-pad-md) var(--ui-pad-lg); border-bottom: 1px solid var(--color-border-line); background: var(--color-bg); }
+  .bp-modal-head h2 { font-family: var(--font-serif); font-weight: 400; font-size: 1.35rem; margin: 0; }
+  .bp-modal-body { padding: var(--ui-pad-lg); overflow-y: auto; display: flex; flex-direction: column; gap: var(--ui-gap-md); font-size: var(--ui-font-size-body); line-height: 1.5; }
+  .bp-modal-body section { display: flex; flex-direction: column; gap: 6px; }
+  .bp-modal-body h3 { font-size: var(--ui-font-size-body); font-weight: var(--ui-font-weight-medium); margin: 0; color: var(--color-fg); }
+  .bp-modal-body p { margin: 0; }
+  .bp-modal-body ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 6px; }
+  .bp-modal-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; background: var(--color-bg); padding: 1px 4px; border-radius: 4px; }
+  .bp-modal-body a, .bp-modal-foot a { color: #2f6c9e; text-decoration: underline; text-underline-offset: 2px; }
+  .bp-modal-body a:hover, .bp-modal-foot a:hover { color: var(--color-fg); }
+  .bp-modal-foot { padding: var(--ui-pad-sm) var(--ui-pad-lg); border-top: 1px solid var(--color-border-line); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-gap-sm); font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); background: var(--color-bg); }
 </style>
 </head>
 <body>
 <div class="page">
 <div class="bp" id="burn-piles">
   <header>
-    <h1 id="title">Trapper area piles</h1>
+    <div class="bp-head-row">
+      <h1 id="title">Trapper area piles</h1>
+      <nav class="bp-actions" aria-label="Export and documentation">
+        <button type="button" class="bp-btn" id="exp-csv" disabled>Export CSV</button>
+        <button type="button" class="bp-btn" id="exp-shp" disabled>Export Shapefile (.zip)</button>
+        <button type="button" class="bp-btn" id="open-methods">Methods</button>
+        <a class="bp-btn" href="https://github.com/jburdick-m/trapper-area-piles" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
     <p class="bp-err" id="load-error" hidden></p>
   </header>
 
@@ -132,6 +165,7 @@
         <label><input type="checkbox" id="lyr-fs" checked> Forest Service land</label>
         <label><input type="checkbox" id="lyr-units" checked> Units</label>
         <label><input type="checkbox" id="lyr-proj" checked> Project boundaries</label>
+        <button type="button" class="bp-btn bp-map-max" id="map-max" aria-pressed="false">Maximize map</button>
       </div>
       <div class="bp-mapwrap" id="mapwrap">
         <svg id="map" role="img" aria-label="Map of burn piles, treatment units and lidar coverage"></svg>
@@ -176,6 +210,49 @@
 
 </div>
 
+<dialog id="methods-modal" class="bp-modal" aria-labelledby="methods-title">
+  <div class="bp-modal-head">
+    <h2 id="methods-title">Methods</h2>
+    <button type="button" class="bp-btn" id="close-methods">Close</button>
+  </div>
+  <div class="bp-modal-body">
+    <section>
+      <h3>Data sources</h3>
+      <ul>
+        <li><strong>2026 LiDAR:</strong> Feb 4, 2026 Airborne Snow Observatory (ASO) lidar flight, snow-on (<code>0–0.9 m</code> snow depth on mapped piles; up to <code>1.7 m</code> across the flight) with <code>~0.8–2.2 returns/m²</code> overall in the flown interior and <code>~0.3 returns/m²</code> median on 40–60 ft piles.</li>
+        <li><strong>2022 baseline surfaces:</strong> 2022 USGS 3DEP (<code>CA_SierraNevada_B22</code>) 1 m bare-earth DEM and 2022 Tahoe National Forest canopy height model (CHM).</li>
+        <li><strong>Coordinates:</strong> All mapped footprints, treatment units, USFS ownership boundaries, and Shapefile exports use <strong>NAD83 / UTM Zone 10N</strong> (<code>EPSG:26910</code>, meters). CSV exports also provide WGS84 longitude and latitude (<code>EPSG:4326</code>).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>LiDAR pile detection &amp; volume measurement</h3>
+      <ul>
+        <li><strong>Raw returns on sparse winter lidar:</strong> Roughly half of 1 m raster cells are empty on sparse winter flights, so detection operates directly on raw lidar returns rather than raster DSM differencing.</li>
+        <li><strong>Snow &amp; datum subtraction:</strong> Each 2026 return is measured above the 2022 1 m bare-earth DEM minus a smooth local snow and datum offset derived from the lower mode of 2026 ground returns in 50 m blocks (avoiding bias where ASO classified pile tops as ground).</li>
+        <li><strong>Opaque mound vs. porous tree crown separation:</strong> Pile-like returns (<code>0.5–12 m</code> above ground) are separated from standing canopy using return opacity (pile tops are <code>71–80%</code> single/last returns vs. <code>~35%</code> in forest canopy), local ground-return deficit, lack of pass-through or canopy overhang, and comparison against the 2022 CHM.</li>
+        <li><strong>Clustering, footprints &amp; saddle splitting:</strong> Pile-like returns within <code>3 m</code> are grouped into clusters; footprints follow a triangulated surface (TIN) down to <code>0.5 m</code> above surrounding ground and split at saddles <code>≥ 1 m</code> deep to separate neighboring piles or adjacent trees. Gross volume is integrated between the 2026 surface and 2022 bare earth over each footprint.</li>
+        <li><strong>Two-pass inventory (212 mapped piles ≥ 40 ft):</strong> Combines <code>205</code> baseline pass-1 piles with <code>7</code> automated gradient-boosting additions — <code>5</code> missed inside the original extent plus <code>2</code> in six NE Sleighville units extended north of the pass-1 boundary (piles <code>1019</code> and <code>1020</code>, aligned to pass-1 tiles to 1 mm horizontal / 7 cm vertical). Automated additions require <code>≥ 20</code> pulses, a dome profile with clear ground deficit and low overhang/pass-through, height-to-width <code>≤ 0.4</code>, and re-detection in at least <code>7 of 10</code> half-density stability redraws. Thirteen smaller <code>30–40 ft</code> detections are archived separately in <code>data/piles_30_40ft.json</code>.</li>
+        <li><strong>Sparse pulse-count calibration &amp; 3D QA views:</strong> Automated-pass areas and volumes are calibrated upward by pulse count (<code>0.73–0.93</code> area and <code>0.69–0.91</code> volume detected/mapped medians) to correct sparse-return under-measurement, with <code>90%</code> calibrated intervals (pass-1 piles carry <code>95%</code> sampling intervals). Clicking any pile opens a true-scale 3D lidar view (<code>tools/pile_views.py</code>) alongside a 53 ft chip van and tractor for visual verification.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Coverage &amp; QA caveats</h3>
+      <ul>
+        <li><strong>Unflown treatment ground (~33%):</strong> Only piles under the Feb 2026 flight are mapped; unflown ground is darkened and hatched on the map (especially parts of Alaska Peak and western Sleighville).</li>
+        <li><strong>Western flight-edge density drop:</strong> Point density falls along the western swath edge to <code>~0.1–0.3 pts/m²</code> vs. <code>~0.8–0.9+ pts/m²</code> in the interior, reducing completeness for smaller or low-contrast piles near the flight margin.</li>
+        <li><strong>Snow &amp; fringe uncertainty:</strong> Pass-1 volumes carry a median <code>~±5–8%</code> (<code>~±7%</code>) sampling interval and automated additions carry wider <code>90%</code> calibrated intervals, plus unmeasured bias from snow cover, sparse fringe returns, rough pile tops, ground disturbance, and the <code>0.5 m</code> toe cutoff.</li>
+        <li><strong>Field-check priorities:</strong> Treat remote-sensed footprints as planning inventory rather than field survey. Priority checks include <strong>Pile 1</strong> (Sleighville unit 265, largest feature — resembles a landing pad rather than slash), <strong>Pile 1001</strong> (Graveyard unit 103, 110 ft irregular mound with a lower tail — possible landing deck or merged piles, outside USFS ownership), and occasional residual canopy artifacts in steep or sparse pass-1 units.</li>
+      </ul>
+    </section>
+  </div>
+  <div class="bp-modal-foot">
+    <span>NAD83 / UTM Zone 10N (EPSG:26910) · Feb 2026 ASO LiDAR vs. 2022 USGS 3DEP</span>
+    <a href="https://github.com/jburdick-m/trapper-area-piles#readme" target="_blank" rel="noopener">Full technical README on GitHub</a>
+  </div>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script>
 (() => {
@@ -196,7 +273,7 @@
   const IMG_V = '20261024i';  // bump when the pile images in data/piles/ are re-rendered
 
   const S = { p: {}, defaults: {}, built: false, projects: new Set(), minDiam: 40,
-              t: d3.zoomIdentity, picked: null, show: { fs: true, units: true, proj: true } };
+              t: d3.zoomIdentity, picked: null, maximized: false, show: { fs: true, units: true, proj: true } };
   let P = null, U = null, L = null, A = null, geo = null, zoom = null, projList = [], colorOf = {};
 
   function prep() {
@@ -417,14 +494,21 @@
     const wrap = $('#mapwrap');
     const W = wrap.clientWidth;
     if (!W) return;
+    const prevGeo = geo;
     const ext = L.find((d) => d.kind === 'extent');
     // default and Fit view: the four projects' piles and units, from the lidar's west edge to Graveyard
     const X0 = 670300, X1 = 683200, Y0 = 4365600, Y1 = 4379200;
-    const H = Math.round(Math.max(320, Math.min(W * (Y1 - Y0) / (X1 - X0), 760)));
+    const maxH = S.maximized ? Math.max(760, Math.round(window.innerHeight * 0.78)) : 760;
+    const H = Math.round(Math.max(320, Math.min(W * (Y1 - Y0) / (X1 - X0), maxH)));
     const s = Math.min(W / (X1 - X0), H / (Y1 - Y0));
     const ox = (W - (X1 - X0) * s) / 2, oy = (H - (Y1 - Y0) * s) / 2;
     const px = (x) => ox + (x - X0) * s, py = (y) => oy + (Y1 - y) * s;
-    geo = { W, H, s, px, py };
+    if (prevGeo && (S.t.k !== 1 || S.t.x !== 0 || S.t.y !== 0)) {
+      const gx = X0 + ((prevGeo.W / 2 - S.t.x) / S.t.k - prevGeo.ox) / prevGeo.s;
+      const gy = Y1 - ((prevGeo.H / 2 - S.t.y) / S.t.k - prevGeo.oy) / prevGeo.s;
+      S.t = d3.zoomIdentity.translate(W / 2 - px(gx) * S.t.k, H / 2 - py(gy) * S.t.k).scale(S.t.k);
+    }
+    geo = { W, H, s, ox, oy, px, py };
     const svg = d3.select('#map').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
     svg.selectAll('*').remove();
     const root = svg.append('g').attr('class', 'root');
@@ -650,6 +734,10 @@
     legend();
     stylePiles();
     if (S.picked) pickAttrs(S.picked);
+    const noSel = a.n === 0;
+    const csvBtn = $('#exp-csv'), shpBtn = $('#exp-shp');
+    if (csvBtn) { csvBtn.disabled = noSel; csvBtn.title = noSel ? 'Select at least one pile to export' : `Export ${fmt0(a.n)} selected piles as CSV`; }
+    if (shpBtn) { shpBtn.disabled = noSel; shpBtn.title = noSel ? 'Select at least one pile to export' : `Export ${fmt0(a.n)} selected piles as NAD83 / UTM 10N Shapefile (.zip)`; }
   }
 
   // grind-and-haul cost of one chip-van load and carbonator cost of one working day, by part
@@ -726,6 +814,447 @@
   $('#z-in').addEventListener('click', () => zoom && d3.select('#map').transition().duration(reduceMotion ? 0 : 250).call(zoom.scaleBy, 2));
   $('#z-out').addEventListener('click', () => zoom && d3.select('#map').transition().duration(reduceMotion ? 0 : 250).call(zoom.scaleBy, 0.5));
   $('#z-fit').addEventListener('click', () => zoom && d3.select('#map').transition().duration(reduceMotion ? 0 : 400).call(zoom.transform, d3.zoomIdentity));
+
+  // ---------------------------------------------------------------- exports (CSV + ESRI Shapefile ZIP)
+  // === EXPORT_BUILDERS_START ===
+  const PRJ_UTM10 = 'PROJCS["NAD_1983_UTM_Zone_10N",GEOGCS["GCS_North_American_1983",DATUM["D_North_American_1983",SPHEROID["GRS_1980",6378137.0,298.257222101]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",500000.0],PARAMETER["False_Northing",0.0],PARAMETER["Central_Meridian",-123.0],PARAMETER["Scale_Factor",0.9996],PARAMETER["Latitude_Of_Origin",0.0],UNIT["Meter",1.0]]';
+
+  const CSV_COLS = [
+    'pile_id', 'project', 'unit', 'size_cls', 'added',
+    'x_utm10', 'y_utm10', 'lon_wgs84', 'lat_wgs84',
+    'diam_ft', 'hmax_ft', 'area_m2', 'vol_m3', 'vol_lo', 'vol_hi', 'ci_level',
+    'dry_tons', 'chip_van_loads', 'carb_hours', 'snow_m'
+  ];
+
+  const DBF_FIELDS = [
+    { name: 'PILE_ID',   key: 'pile_id',        type: 'N', len: 8,  dec: 0 },
+    { name: 'PROJECT',   key: 'project',        type: 'C', len: 24, dec: 0 },
+    { name: 'UNIT',      key: 'unit',           type: 'C', len: 16, dec: 0 },
+    { name: 'SIZE_CLS',  key: 'size_cls',       type: 'C', len: 20, dec: 0 },
+    { name: 'ADDED',     key: 'added',          type: 'N', len: 1,  dec: 0 },
+    { name: 'X_UTM10',   key: 'x_utm10',        type: 'N', len: 10, dec: 1 },
+    { name: 'Y_UTM10',   key: 'y_utm10',        type: 'N', len: 11, dec: 1 },
+    { name: 'DIAM_FT',   key: 'diam_ft',        type: 'N', len: 8,  dec: 1 },
+    { name: 'HMAX_FT',   key: 'hmax_ft',        type: 'N', len: 7,  dec: 1 },
+    { name: 'AREA_M2',   key: 'area_m2',        type: 'N', len: 10, dec: 1 },
+    { name: 'VOL_M3',    key: 'vol_m3',         type: 'N', len: 10, dec: 1 },
+    { name: 'VOL_LO',    key: 'vol_lo',         type: 'N', len: 10, dec: 1 },
+    { name: 'VOL_HI',    key: 'vol_hi',         type: 'N', len: 10, dec: 1 },
+    { name: 'CI_LEVEL',  key: 'ci_level',       type: 'N', len: 3,  dec: 0 },
+    { name: 'DRY_TONS',  key: 'dry_tons',       type: 'N', len: 10, dec: 2 },
+    { name: 'VAN_LOADS', key: 'chip_van_loads', type: 'N', len: 9,  dec: 2 },
+    { name: 'CARB_HRS',  key: 'carb_hours',     type: 'N', len: 9,  dec: 2 },
+    { name: 'SNOW_M',    key: 'snow_m',         type: 'N', len: 6,  dec: 2 },
+  ];
+
+  // Inverse Transverse Mercator (NAD83 / GRS80 UTM Zone 10N -> geographic lon/lat degrees)
+  function utm10ToWgs84(x, y) {
+    const a = 6378137.0, f = 1 / 298.257222101, k0 = 0.9996;
+    const e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+    const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+    const M = y / k0;
+    const mu = M / (a * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256));
+    const phi1 = mu
+      + (3 * e1 / 2 - 27 * e1 * e1 * e1 / 32) * Math.sin(2 * mu)
+      + (21 * e1 * e1 / 16 - 55 * e1 * e1 * e1 * e1 / 32) * Math.sin(4 * mu)
+      + (151 * e1 * e1 * e1 / 96) * Math.sin(6 * mu)
+      + (1097 * e1 * e1 * e1 * e1 / 512) * Math.sin(8 * mu);
+    const sin1 = Math.sin(phi1), cos1 = Math.cos(phi1), tan1 = Math.tan(phi1);
+    const N1 = a / Math.sqrt(1 - e2 * sin1 * sin1);
+    const T1 = tan1 * tan1;
+    const C1 = ep2 * cos1 * cos1;
+    const R1 = a * (1 - e2) / Math.pow(1 - e2 * sin1 * sin1, 1.5);
+    const D = (x - 500000.0) / (N1 * k0);
+    const D2 = D * D, D3 = D2 * D, D4 = D2 * D2, D5 = D4 * D, D6 = D4 * D2;
+    const lat = phi1 - (N1 * tan1 / R1) * (
+      D2 / 2
+      - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * D4 / 24
+      + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * D6 / 720
+    );
+    const lon = (-123 * Math.PI / 180) + (
+      D
+      - (1 + 2 * T1 + C1) * D3 / 6
+      + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * D5 / 120
+    ) / cos1;
+    const r2d = 180 / Math.PI;
+    return [lon * r2d, lat * r2d];
+  }
+
+  function exportRows(piles, params) {
+    return piles.map((d) => {
+      const [lon, lat] = utm10ToWgs84(d.x, d.y);
+      const r = d.r || {};
+      return {
+        pile_id: d.id,
+        project: d.project,
+        unit: d.unit || '',
+        size_cls: r.size_cls || '',
+        added: Boolean(r.added),
+        x_utm10: Number(d.x.toFixed(1)),
+        y_utm10: Number(d.y.toFixed(1)),
+        lon_wgs84: Number(lon.toFixed(6)),
+        lat_wgs84: Number(lat.toFixed(6)),
+        diam_ft: Number(d.diam.toFixed(1)),
+        hmax_ft: Number(d.hmax.toFixed(1)),
+        area_m2: Number(d.area.toFixed(1)),
+        vol_m3: Number(d.vol.toFixed(1)),
+        vol_lo: Number(d.vlo.toFixed(1)),
+        vol_hi: Number(d.vhi.toFixed(1)),
+        ci_level: r.ci_level != null ? Number(r.ci_level) : 95,
+        dry_tons: Number(d.tons.toFixed(2)),
+        chip_van_loads: Number((d.tons / params.load_bdt).toFixed(2)),
+        carb_hours: Number((d.tons / params.carb_rate).toFixed(2)),
+        snow_m: r.snow_m != null ? Number(Number(r.snow_m).toFixed(2)) : null,
+        g: d.g,
+      };
+    });
+  }
+
+  function buildCsv(rows) {
+    const esc = (v) => {
+      if (v === null || v === undefined) return '';
+      const s = String(v);
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const lines = [CSV_COLS.join(',')];
+    for (const row of rows) {
+      lines.push(CSV_COLS.map((k) => esc(row[k])).join(','));
+    }
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function ringSignedArea(ring) {
+    let a = 0;
+    for (let i = 0; i < ring.length - 1; i++) {
+      a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+    }
+    return 0.5 * a;
+  }
+
+  function pointInRing(pt, ring) {
+    const [px, py] = pt;
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  function extractEsriRings(rawRings) {
+    const closed = [];
+    for (const r of rawRings || []) {
+      const pts = r.map((pt) => [Number(pt[0]), Number(pt[1])]);
+      if (pts.length < 3) continue;
+      const f = pts[0], l = pts[pts.length - 1];
+      if (f[0] !== l[0] || f[1] !== l[1]) pts.push([f[0], f[1]]);
+      if (pts.length < 4) continue;
+      const area = ringSignedArea(pts);
+      if (area === 0) continue;
+      closed.push({ pts, area, absArea: Math.abs(area) });
+    }
+    const wound = closed.map((item, i) => {
+      let depth = 0;
+      for (let j = 0; j < closed.length; j++) {
+        if (i !== j && closed[j].absArea > item.absArea && pointInRing(item.pts[0], closed[j].pts)) depth++;
+      }
+      const wantCW = (depth % 2) === 0;
+      const pts = item.pts.slice();
+      if ((wantCW && item.area > 0) || (!wantCW && item.area < 0)) pts.reverse();
+      return { pts, depth, absArea: item.absArea };
+    });
+    if (wound.some((w) => w.depth > 0)) wound.sort((a, b) => a.depth - b.depth || b.absArea - a.absArea);
+    return wound.map((w) => w.pts);
+  }
+
+  function writeAscii(u8, offset, str, len) {
+    for (let i = 0; i < len; i++) {
+      const c = i < str.length ? str.charCodeAt(i) : 0;
+      u8[offset + i] = c < 128 ? c : 63;
+    }
+  }
+
+  function buildShpAndShx(rows) {
+    let gMinX = Infinity, gMinY = Infinity, gMaxX = -Infinity, gMaxY = -Infinity;
+    const shapes = [];
+    let totalShpBytes = 100;
+
+    for (const row of rows) {
+      const rings = extractEsriRings(row.g);
+      if (!rings.length) {
+        shapes.push({ empty: true, contentBytes: 4, offsetWords: totalShpBytes / 2 });
+        totalShpBytes += 12;
+        continue;
+      }
+      const parts = [];
+      const pts = [];
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const r of rings) {
+        parts.push(pts.length);
+        for (const p of r) {
+          pts.push(p);
+          if (p[0] < minX) minX = p[0];
+          if (p[1] < minY) minY = p[1];
+          if (p[0] > maxX) maxX = p[0];
+          if (p[1] > maxY) maxY = p[1];
+        }
+      }
+      if (minX < gMinX) gMinX = minX;
+      if (minY < gMinY) gMinY = minY;
+      if (maxX > gMaxX) gMaxX = maxX;
+      if (maxY > gMaxY) gMaxY = maxY;
+      const contentBytes = 4 + 32 + 4 + 4 + 4 * parts.length + 16 * pts.length;
+      shapes.push({ empty: false, parts, pts, box: [minX, minY, maxX, maxY], contentBytes, offsetWords: totalShpBytes / 2 });
+      totalShpBytes += 8 + contentBytes;
+    }
+    if (!Number.isFinite(gMinX)) { gMinX = gMinY = gMaxX = gMaxY = 0; }
+
+    const shpBuf = new ArrayBuffer(totalShpBytes);
+    const shpDv = new DataView(shpBuf);
+    const shxBytes = 100 + 8 * shapes.length;
+    const shxBuf = new ArrayBuffer(shxBytes);
+    const shxDv = new DataView(shxBuf);
+
+    const writeHeader = (dv, fileBytes) => {
+      dv.setInt32(0, 9994, false);
+      dv.setInt32(24, fileBytes / 2, false);
+      dv.setInt32(28, 1000, true);
+      dv.setInt32(32, 5, true);
+      dv.setFloat64(36, gMinX, true);
+      dv.setFloat64(44, gMinY, true);
+      dv.setFloat64(52, gMaxX, true);
+      dv.setFloat64(60, gMaxY, true);
+    };
+    writeHeader(shpDv, totalShpBytes);
+    writeHeader(shxDv, shxBytes);
+
+    let off = 100;
+    shapes.forEach((s, idx) => {
+      const contentWords = s.contentBytes / 2;
+      shxDv.setInt32(100 + idx * 8, s.offsetWords, false);
+      shxDv.setInt32(100 + idx * 8 + 4, contentWords, false);
+      shpDv.setInt32(off, idx + 1, false);
+      shpDv.setInt32(off + 4, contentWords, false);
+      off += 8;
+      if (s.empty) { shpDv.setInt32(off, 0, true); off += 4; return; }
+      shpDv.setInt32(off, 5, true); off += 4;
+      shpDv.setFloat64(off, s.box[0], true); off += 8;
+      shpDv.setFloat64(off, s.box[1], true); off += 8;
+      shpDv.setFloat64(off, s.box[2], true); off += 8;
+      shpDv.setFloat64(off, s.box[3], true); off += 8;
+      shpDv.setInt32(off, s.parts.length, true); off += 4;
+      shpDv.setInt32(off, s.pts.length, true); off += 4;
+      for (const pi of s.parts) { shpDv.setInt32(off, pi, true); off += 4; }
+      for (const pt of s.pts) {
+        shpDv.setFloat64(off, pt[0], true); off += 8;
+        shpDv.setFloat64(off, pt[1], true); off += 8;
+      }
+    });
+    return { shp: new Uint8Array(shpBuf), shx: new Uint8Array(shxBuf) };
+  }
+
+  function buildDbf(rows) {
+    const headerLen = 32 + DBF_FIELDS.length * 32 + 1;
+    const recLen = 1 + DBF_FIELDS.reduce((a, f) => a + f.len, 0);
+    const totalBytes = headerLen + rows.length * recLen + 1;
+    const buf = new ArrayBuffer(totalBytes);
+    const dv = new DataView(buf);
+    const u8 = new Uint8Array(buf);
+
+    const now = new Date();
+    u8[0] = 3;
+    u8[1] = (now.getUTCFullYear() - 1900) & 0xFF;
+    u8[2] = now.getUTCMonth() + 1;
+    u8[3] = now.getUTCDate();
+    dv.setUint32(4, rows.length, true);
+    dv.setUint16(8, headerLen, true);
+    dv.setUint16(10, recLen, true);
+
+    DBF_FIELDS.forEach((f, i) => {
+      const fOff = 32 + i * 32;
+      writeAscii(u8, fOff, f.name, 11);
+      u8[fOff + 11] = f.type.charCodeAt(0);
+      u8[fOff + 16] = f.len;
+      u8[fOff + 17] = f.dec;
+    });
+    u8[headerLen - 1] = 0x0D;
+
+    let pos = headerLen;
+    for (const row of rows) {
+      u8[pos++] = 0x20;
+      for (const f of DBF_FIELDS) {
+        const rawVal = row[f.key];
+        let s = '';
+        if (f.type === 'N') {
+          if (rawVal === null || rawVal === undefined || rawVal === '') {
+            s = ' '.repeat(f.len);
+          } else {
+            const num = typeof rawVal === 'boolean' ? (rawVal ? 1 : 0) : Number(rawVal);
+            s = Number.isFinite(num) ? num.toFixed(f.dec) : '';
+            if (s.length > f.len) s = s.slice(0, f.len);
+            s = s.padStart(f.len, ' ');
+          }
+        } else {
+          s = rawVal === null || rawVal === undefined ? '' : String(rawVal);
+          s = s.replace(/[^\x20-\x7E]/g, ' ');
+          if (s.length > f.len) s = s.slice(0, f.len);
+          s = s.padEnd(f.len, ' ');
+        }
+        for (let k = 0; k < f.len; k++) u8[pos + k] = s.charCodeAt(k);
+        pos += f.len;
+      }
+    }
+    u8[pos] = 0x1A;
+    return u8;
+  }
+
+  const CRC32_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildZipStore(files) {
+    const enc = (s) => Uint8Array.from(Array.from(s).map((ch) => ch.charCodeAt(0) & 0xFF));
+    const now = new Date();
+    const dosTime = ((now.getUTCHours() & 31) << 11) | ((now.getUTCMinutes() & 63) << 5) | ((now.getUTCSeconds() >> 1) & 31);
+    const dosDate = (((Math.max(1980, now.getUTCFullYear()) - 1980) & 127) << 9) | (((now.getUTCMonth() + 1) & 15) << 5) | (now.getUTCDate() & 31);
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const f of files) {
+      const nameBytes = enc(f.name);
+      const data = f.data;
+      const crc = crc32(data);
+      const lh = new ArrayBuffer(30 + nameBytes.length);
+      const ldv = new DataView(lh);
+      ldv.setUint32(0, 0x04034B50, true);
+      ldv.setUint16(4, 20, true);
+      ldv.setUint16(6, 0, true);
+      ldv.setUint16(8, 0, true);
+      ldv.setUint16(10, dosTime, true);
+      ldv.setUint16(12, dosDate, true);
+      ldv.setUint32(14, crc, true);
+      ldv.setUint32(18, data.length, true);
+      ldv.setUint32(22, data.length, true);
+      ldv.setUint16(26, nameBytes.length, true);
+      ldv.setUint16(28, 0, true);
+      new Uint8Array(lh, 30).set(nameBytes);
+      localParts.push(new Uint8Array(lh), data);
+
+      const ch = new ArrayBuffer(46 + nameBytes.length);
+      const cdv = new DataView(ch);
+      cdv.setUint32(0, 0x02014B50, true);
+      cdv.setUint16(4, 20, true);
+      cdv.setUint16(6, 20, true);
+      cdv.setUint16(8, 0, true);
+      cdv.setUint16(10, 0, true);
+      cdv.setUint16(12, dosTime, true);
+      cdv.setUint16(14, dosDate, true);
+      cdv.setUint32(16, crc, true);
+      cdv.setUint32(20, data.length, true);
+      cdv.setUint32(24, data.length, true);
+      cdv.setUint16(28, nameBytes.length, true);
+      cdv.setUint16(30, 0, true);
+      cdv.setUint16(32, 0, true);
+      cdv.setUint16(34, 0, true);
+      cdv.setUint16(36, 0, true);
+      cdv.setUint32(38, 0, true);
+      cdv.setUint32(42, offset, true);
+      new Uint8Array(ch, 46).set(nameBytes);
+      centralParts.push(new Uint8Array(ch));
+      offset += 30 + nameBytes.length + data.length;
+    }
+
+    const centralSize = centralParts.reduce((a, b) => a + b.length, 0);
+    const eocd = new ArrayBuffer(22);
+    const edv = new DataView(eocd);
+    edv.setUint32(0, 0x06054B50, true);
+    edv.setUint16(4, 0, true);
+    edv.setUint16(6, 0, true);
+    edv.setUint16(8, files.length, true);
+    edv.setUint16(10, files.length, true);
+    edv.setUint32(12, centralSize, true);
+    edv.setUint32(16, offset, true);
+    edv.setUint16(20, 0, true);
+
+    const out = new Uint8Array(offset + centralSize + 22);
+    let p = 0;
+    for (const part of localParts) { out.set(part, p); p += part.length; }
+    for (const part of centralParts) { out.set(part, p); p += part.length; }
+    out.set(new Uint8Array(eocd), p);
+    return out;
+  }
+
+  function buildShapefileZip(rows, baseName = 'trapper_piles') {
+    const { shp, shx } = buildShpAndShx(rows);
+    const dbf = buildDbf(rows);
+    const prj = Uint8Array.from(Array.from(PRJ_UTM10).map((c) => c.charCodeAt(0)));
+    const cpg = Uint8Array.from(Array.from('UTF-8').map((c) => c.charCodeAt(0)));
+    return buildZipStore([
+      { name: `${baseName}.shp`, data: shp },
+      { name: `${baseName}.shx`, data: shx },
+      { name: `${baseName}.dbf`, data: dbf },
+      { name: `${baseName}.prj`, data: prj },
+      { name: `${baseName}.cpg`, data: cpg },
+    ]);
+  }
+  // === EXPORT_BUILDERS_END ===
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  $('#exp-csv').addEventListener('click', () => {
+    const sel = P ? P.filter((d) => d.sel) : [];
+    if (!sel.length) return;
+    const csv = buildCsv(exportRows(sel, S.p));
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'trapper_area_piles.csv');
+  });
+
+  $('#exp-shp').addEventListener('click', () => {
+    const sel = P ? P.filter((d) => d.sel) : [];
+    if (!sel.length) return;
+    const zip = buildShapefileZip(exportRows(sel, S.p), 'trapper_piles');
+    downloadBlob(new Blob([zip], { type: 'application/zip' }), 'trapper_area_piles_utm10_shp.zip');
+  });
+
+  const methodsModal = $('#methods-modal');
+  $('#open-methods').addEventListener('click', () => { if (methodsModal && !methodsModal.open) methodsModal.showModal(); });
+  $('#close-methods').addEventListener('click', () => { if (methodsModal && methodsModal.open) methodsModal.close(); });
+  methodsModal.addEventListener('click', (e) => { if (e.target === methodsModal) methodsModal.close(); });
+
+  const mapMaxBtn = $('#map-max');
+  mapMaxBtn.addEventListener('click', () => {
+    S.maximized = !S.maximized;
+    document.querySelector('.page').classList.toggle('bp-max', S.maximized);
+    $('#burn-piles').classList.toggle('bp-max', S.maximized);
+    mapMaxBtn.setAttribute('aria-pressed', String(S.maximized));
+    mapMaxBtn.textContent = S.maximized ? 'Restore layout' : 'Maximize map';
+    lastW = 0;
+    render();
+  });
+  window.addEventListener('resize', () => { if (S.maximized) { lastW = 0; render(); } });
 
   let lastW = 0;
   const render = () => {
