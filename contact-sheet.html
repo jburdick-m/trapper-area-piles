@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Contact Sheet — Trapper Area Piles</title>
-<meta name="description" content="Side-by-side 3D Feb 2026 LiDAR renders and Oct 2025 Maxar 0.31 m satellite imagery for all 212 mapped Trapper area burn piles.">
+<meta name="description" content="Side-by-side 3D Feb 2026 LiDAR renders, Oct 2025 Esri/Maxar 0.31 m imagery, and 2026 Google Satellite mosaic for all 212 mapped Trapper area burn piles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:wght@400&display=swap">
 <style>
@@ -23,7 +23,7 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { background: var(--color-bg); color: var(--color-fg); font-family: var(--font-sans); font-size: 15px; }
-  .page { max-width: 1440px; margin: 0 auto; padding-block: 22px 44px;
+  .page { max-width: 1400px; margin: 0 auto; padding-block: 22px 44px;
           padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
           display: flex; flex-direction: column; gap: var(--ui-gap-md); }
 
@@ -56,7 +56,7 @@
                  font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   #cs-print-count { display: none; }
 
-  .cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 37rem), 1fr)); gap: var(--ui-gap-md); }
+  .cs-grid { display: grid; grid-template-columns: 1fr; gap: var(--ui-gap-md); }
   .cs-grid.hide-fp .cs-fp { display: none; }
 
   .cs-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius);
@@ -73,33 +73,43 @@
   .cs-badge.ml { color: #2f6c9e; border-color: #b7cfe3; background: #f2f7fb; }
   .cs-badge.tall { color: var(--color-warn); border-color: #e4cfa0; background: #fdf8eb; }
 
-  .cs-pair { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--ui-gap-sm); align-items: stretch; }
-  @media (max-width: 560px) { .cs-pair { grid-template-columns: 1fr; } }
+  .cs-trio { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: var(--ui-gap-sm); align-items: stretch; }
+  @media (max-width: 820px) {
+    .cs-trio { grid-template-columns: 1fr 1fr; }
+    .cs-pane.lidar { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+  }
+  @media (max-width: 520px) {
+    .cs-trio { grid-template-columns: 1fr; }
+    .cs-pane.lidar { grid-column: auto; aspect-ratio: 1.5 / 1; }
+  }
 
   .cs-pane { position: relative; border: 1px solid var(--color-border-line); border-radius: 6px; overflow: hidden;
-             background: #ffffff; display: flex; align-items: center; justify-content: center; }
-  .cs-pane.lidar { min-height: 180px; }
-  .cs-pane.lidar img { display: block; width: 100%; height: 100%; object-fit: contain; }
+             background: #ffffff; display: flex; align-items: center; justify-content: center; min-width: 0; }
+  .cs-pane.lidar { aspect-ratio: 1.3 / 1; min-height: 0; }
+  .cs-pane.lidar img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
   .cs-pane.lidar .cs-nol { padding: 16px; text-align: center; font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   .cs-pane.sat { background: #1d261e; aspect-ratio: 1 / 1; }
   .cs-pane.sat svg { display: block; width: 100%; height: 100%; }
   .cs-tag { position: absolute; top: 5px; left: 5px; font-size: 0.7rem; line-height: 1.2; padding: 2px 6px;
-            border-radius: 4px; pointer-events: none; }
-  .cs-pane.lidar .cs-tag { background: rgba(255, 255, 255, .86); color: var(--color-fg-muted); border: 1px solid var(--color-border-line); }
-  .cs-pane.sat .cs-tag { background: rgba(20, 24, 21, .68); color: #f4f2ee; }
+            border-radius: 4px; pointer-events: none; z-index: 1; }
+  .cs-pane.lidar .cs-tag { background: rgba(255, 255, 255, .88); color: var(--color-fg-muted); border: 1px solid var(--color-border-line); }
+  .cs-pane.sat .cs-tag { background: rgba(20, 24, 21, .72); color: #f4f2ee; }
 
   .cs-empty { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius);
               padding: 28px; text-align: center; color: var(--color-fg-muted); }
 
   @media print {
-    body { background: #ffffff; font-size: 12px; }
-    .page { max-width: none; padding: 0; gap: 10px; }
+    @page { size: landscape; margin: 0.28in; }
+    body { background: #ffffff; font-size: 11px; }
+    .page { max-width: none; padding: 0; gap: 6px; }
     .cs-controls, .cs-back { display: none !important; }
     #cs-print-count { display: inline; }
-    .cs-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-    .cs-card { break-inside: avoid; page-break-inside: avoid; padding: 8px; gap: 6px; border-color: #cfcac0; }
-    .cs-pane.lidar { min-height: 0; }
-    h1 { font-size: 1.35rem; }
+    .cs-meta-bar { font-size: 0.72rem; }
+    .cs-grid { grid-template-columns: 1fr; width: 100%; max-width: 720px; margin: 0 auto; gap: 7px; }
+    .cs-card { break-inside: avoid; page-break-inside: avoid; padding: 6px 8px; gap: 4px; border-color: #cfcac0; }
+    .cs-trio { grid-template-columns: 1.6fr 1fr 1fr; gap: 6px; }
+    .cs-pane.lidar { grid-column: auto; aspect-ratio: 1.6 / 1; min-height: 0; }
+    h1 { font-size: 1.2rem; }
   }
 </style>
 </head>
@@ -111,7 +121,7 @@
         <a class="bp-btn cs-back" href="index.html">← Back to map</a>
         <h1>Trapper area piles — contact sheet</h1>
       </div>
-      <span class="cs-sub">Imagery: Esri / Maxar Vivid (Oct 2025, 0.31 m)</span>
+      <span class="cs-sub">3D LiDAR (Feb 2026) · Esri / Maxar (Oct 2025) · Google Sat (2026*)</span>
     </div>
     <p class="cs-err" id="load-error" hidden></p>
   </header>
@@ -152,7 +162,7 @@
   </div>
 
   <div class="cs-meta-bar">
-    <span>Left: Feb 4, 2026 ASO LiDAR 3D view with 53 ft chip van for scale · Right: Oct 2025 Esri / Maxar World Imagery (z=19, NAD83 / UTM 10N)</span>
+    <span>Esri/Maxar Vivid: Oct 21, 2025 (0.31 m; NE Sleighville #1019–1020 Sep 2022) · Google Satellite: Spring 2026 (~0.2–0.3 m) over Graveyard, Alaska Peak &amp; E/NE Sleighville; older mosaic strip over Pike-Magnus &amp; W Sleighville.</span>
     <span id="cs-print-count"></span>
   </div>
 
@@ -165,7 +175,8 @@
   const IMG_V = '20261024i';
   const DATA_V = '20261024n';
   const SAT_Z = 19;
-  const SAT_URL = (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+  const ESRI_URL = (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+  const GOOGLE_URL = (z, x, y) => `https://mt${(x + y) & 3}.google.com/vt/lyrs=s&x=${x}&y=${y}&z=${z}`;
   const PROJ_COLOR = {
     'Pike-Magnus': '#2f6c9e',
     'Graveyard': '#c46a2b',
@@ -260,9 +271,10 @@
     return el;
   }
 
-  function hydrateSatSvg(svg, p) {
-    if (svg.dataset.hydrated) return;
-    svg.dataset.hydrated = '1';
+  function hydrateCardSats(card) {
+    if (card.dataset.hydrated) return;
+    card.dataset.hydrated = '1';
+    const p = card._pile;
     const W = 320, H = 320;
     const diamM = p.diam * 0.3048;
     const winM = Math.max(64, diamM * 2.6);
@@ -286,7 +298,8 @@
     const tyMin = Math.max(0, Math.floor(Math.min(...corners.map((c) => c[1]))));
     const tyMax = Math.min(n - 1, Math.floor(Math.max(...corners.map((c) => c[1]))));
 
-    const tilesG = svg.querySelector('.cs-tiles');
+    const esriTilesG = card._esriSvg.querySelector('.cs-tiles');
+    const googleTilesG = card._googleSvg.querySelector('.cs-tiles');
     for (let tx = txMin; tx <= txMax; tx++) {
       for (let ty = tyMin; ty <= tyMax; ty++) {
         const [u00x, u00y] = wgs84ToUtm10(...tile2lonlat(tx, ty, SAT_Z));
@@ -297,14 +310,68 @@
         const p01x = px(u01x), p01y = py(u01y);
         const a = (p10x - p00x) / 256, b = (p10y - p00y) / 256;
         const c = (p01x - p00x) / 256, d = (p01y - p00y) / 256;
-        tilesG.append(svgEl('image', {
+        const xform = `matrix(${a.toFixed(6)} ${b.toFixed(6)} ${c.toFixed(6)} ${d.toFixed(6)} ${p00x.toFixed(2)} ${p00y.toFixed(2)})`;
+        esriTilesG.append(svgEl('image', {
           x: -0.5, y: -0.5, width: 257, height: 257,
           preserveAspectRatio: 'none',
-          href: SAT_URL(SAT_Z, tx, ty),
-          transform: `matrix(${a.toFixed(6)} ${b.toFixed(6)} ${c.toFixed(6)} ${d.toFixed(6)} ${p00x.toFixed(2)} ${p00y.toFixed(2)})`,
+          href: ESRI_URL(SAT_Z, tx, ty),
+          transform: xform,
+        }));
+        googleTilesG.append(svgEl('image', {
+          x: -0.5, y: -0.5, width: 257, height: 257,
+          preserveAspectRatio: 'none',
+          href: GOOGLE_URL(SAT_Z, tx, ty),
+          transform: xform,
         }));
       }
     }
+  }
+
+  function buildSatPane(p, dPath, sbW, tagText, ariaLabel, sourceKey) {
+    const W = 320, H = 320;
+    const satPane = document.createElement('div');
+    satPane.className = 'cs-pane sat';
+    satPane.dataset.source = sourceKey;
+
+    const svg = svgEl('svg', {
+      viewBox: `0 0 ${W} ${H}`,
+      role: 'img',
+      'aria-label': ariaLabel,
+    });
+    svg.append(svgEl('g', { class: 'cs-tiles' }));
+
+    if (dPath) {
+      const fpG = svgEl('g', { class: 'cs-fp' });
+      fpG.append(svgEl('path', { d: dPath, 'fill-rule': 'evenodd', fill: 'none', stroke: 'rgba(0,0,0,0.75)', 'stroke-width': 3.6, 'stroke-linejoin': 'round' }));
+      fpG.append(svgEl('path', { d: dPath, 'fill-rule': 'evenodd', fill: 'rgba(250,204,21,0.14)', stroke: '#fde047', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+      svg.append(fpG);
+    }
+
+    // 20 m scale bar (bottom-left)
+    const sbG = svgEl('g', { transform: `translate(10,${H - 12})` });
+    sbG.append(svgEl('rect', { x: -4, y: -15, width: sbW + 8, height: 21, rx: 3, fill: 'rgba(20,24,21,0.70)' }));
+    sbG.append(svgEl('line', { x1: 0, x2: sbW.toFixed(1), y1: 0, y2: 0, stroke: '#ffffff', 'stroke-width': 2 }));
+    sbG.append(svgEl('line', { x1: 0, x2: 0, y1: -3, y2: 1, stroke: '#ffffff', 'stroke-width': 1.5 }));
+    sbG.append(svgEl('line', { x1: sbW.toFixed(1), x2: sbW.toFixed(1), y1: -3, y2: 1, stroke: '#ffffff', 'stroke-width': 1.5 }));
+    const sbTxt = svgEl('text', { x: 0, y: -4, fill: '#ffffff', 'font-size': 10, 'font-family': 'Source Sans 3, system-ui, sans-serif' });
+    sbTxt.textContent = '20 m';
+    sbG.append(sbTxt);
+    svg.append(sbG);
+
+    // North indicator (top-right)
+    const nG = svgEl('g', { transform: `translate(${W - 26},10)` });
+    nG.append(svgEl('rect', { x: 0, y: 0, width: 18, height: 26, rx: 3, fill: 'rgba(20,24,21,0.70)' }));
+    nG.append(svgEl('path', { d: 'M9 4 L12.5 11.5 L9 9.8 L5.5 11.5 Z', fill: '#ffffff' }));
+    const nTxt = svgEl('text', { x: 9, y: 22.5, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': 10, 'font-weight': 600, 'font-family': 'Source Sans 3, system-ui, sans-serif' });
+    nTxt.textContent = 'N';
+    nG.append(nTxt);
+    svg.append(nG);
+
+    const sTag = document.createElement('span');
+    sTag.className = 'cs-tag';
+    sTag.textContent = tagText;
+    satPane.append(svg, sTag);
+    return { satPane, svg };
   }
 
   function buildCard(p) {
@@ -342,10 +409,10 @@
     }
     head.append(title, badges);
 
-    const pair = document.createElement('div');
-    pair.className = 'cs-pair';
+    const trio = document.createElement('div');
+    trio.className = 'cs-trio';
 
-    // Left: 3D LiDAR render
+    // Panel 1 (Left): 3D LiDAR render
     const lidarPane = document.createElement('div');
     lidarPane.className = 'cs-pane lidar';
     const img = document.createElement('img');
@@ -361,13 +428,11 @@
     });
     const lTag = document.createElement('span');
     lTag.className = 'cs-tag';
-    lTag.textContent = '3D LiDAR (Feb 2026)';
+    lTag.textContent = '3D LiDAR · Feb 4, 2026 ASO';
     lidarPane.append(img, lTag);
 
-    // Right: Live Esri/Maxar z=19 SVG with footprint, 20 m scale bar, and N indicator
-    const satPane = document.createElement('div');
-    satPane.className = 'cs-pane sat';
-    const W = 320, H = 320;
+    // Shared footprint path + 20 m scale bar math for both satellite panels
+    const W = 320;
     const diamM = p.diam * 0.3048;
     const winM = Math.max(64, diamM * 2.6);
     const half = winM / 2;
@@ -375,51 +440,29 @@
     const s = W / winM;
     const px = (ux) => (ux - x0) * s;
     const py = (uy) => (y1 - uy) * s;
-
-    const svg = svgEl('svg', {
-      viewBox: `0 0 ${W} ${H}`,
-      role: 'img',
-      'aria-label': `Oct 2025 Maxar satellite imagery around pile ${p.id}`,
-    });
-    svg.append(svgEl('g', { class: 'cs-tiles' }));
-
     const dPath = p.g.map((r) => 'M' + r.map(([ux, uy]) => px(ux).toFixed(2) + ',' + py(uy).toFixed(2)).join('L') + 'Z').join('');
-    if (dPath) {
-      const fpG = svgEl('g', { class: 'cs-fp' });
-      fpG.append(svgEl('path', { d: dPath, 'fill-rule': 'evenodd', fill: 'none', stroke: 'rgba(0,0,0,0.75)', 'stroke-width': 3.6, 'stroke-linejoin': 'round' }));
-      fpG.append(svgEl('path', { d: dPath, 'fill-rule': 'evenodd', fill: 'rgba(250,204,21,0.14)', stroke: '#fde047', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
-      svg.append(fpG);
-    }
-
-    // 20 m scale bar (bottom-left)
     const sbW = 20 * s;
-    const sbG = svgEl('g', { transform: `translate(10,${H - 12})` });
-    sbG.append(svgEl('rect', { x: -4, y: -15, width: sbW + 8, height: 21, rx: 3, fill: 'rgba(20,24,21,0.70)' }));
-    sbG.append(svgEl('line', { x1: 0, x2: sbW.toFixed(1), y1: 0, y2: 0, stroke: '#ffffff', 'stroke-width': 2 }));
-    sbG.append(svgEl('line', { x1: 0, x2: 0, y1: -3, y2: 1, stroke: '#ffffff', 'stroke-width': 1.5 }));
-    sbG.append(svgEl('line', { x1: sbW.toFixed(1), x2: sbW.toFixed(1), y1: -3, y2: 1, stroke: '#ffffff', 'stroke-width': 1.5 }));
-    const sbTxt = svgEl('text', { x: 0, y: -4, fill: '#ffffff', 'font-size': 10, 'font-family': 'Source Sans 3, system-ui, sans-serif' });
-    sbTxt.textContent = '20 m';
-    sbG.append(sbTxt);
-    svg.append(sbG);
 
-    // North indicator (top-right)
-    const nG = svgEl('g', { transform: `translate(${W - 26},10)` });
-    nG.append(svgEl('rect', { x: 0, y: 0, width: 18, height: 26, rx: 3, fill: 'rgba(20,24,21,0.70)' }));
-    nG.append(svgEl('path', { d: 'M9 4 L12.5 11.5 L9 9.8 L5.5 11.5 Z', fill: '#ffffff' }));
-    const nTxt = svgEl('text', { x: 9, y: 22.5, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': 10, 'font-weight': 600, 'font-family': 'Source Sans 3, system-ui, sans-serif' });
-    nTxt.textContent = 'N';
-    nG.append(nTxt);
-    svg.append(nG);
+    // Panel 2 (Middle): Live Esri / Maxar z=19 SVG
+    const esri = buildSatPane(
+      p, dPath, sbW,
+      'Esri / Maxar · Oct 2025 (0.31 m)',
+      `Oct 2025 Esri/Maxar satellite imagery around pile ${p.id}`,
+      'esri'
+    );
 
-    const sTag = document.createElement('span');
-    sTag.className = 'cs-tag';
-    sTag.textContent = 'Imagery (Oct 2025)';
-    satPane.append(svg, sTag);
+    // Panel 3 (Right): Live Google Satellite z=19 SVG
+    const google = buildSatPane(
+      p, dPath, sbW,
+      'Google Sat · 2026 mosaic* (~0.2–0.3 m)',
+      `Google Satellite mosaic imagery around pile ${p.id}`,
+      'google'
+    );
 
-    pair.append(lidarPane, satPane);
-    card.append(head, pair);
-    card._satSvg = svg;
+    trio.append(lidarPane, esri.satPane, google.satPane);
+    card.append(head, trio);
+    card._esriSvg = esri.svg;
+    card._googleSvg = google.svg;
     card._pile = p;
     return card;
   }
@@ -430,7 +473,7 @@
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       const card = entry.target;
-      hydrateSatSvg(card._satSvg, card._pile);
+      hydrateCardSats(card);
       io.unobserve(card);
     }
   }, { rootMargin: '350px 0px' });
@@ -470,7 +513,7 @@
       for (const p of rows) {
         const card = cardsById.get(p.id);
         frag.append(card);
-        if (!card._satSvg.dataset.hydrated) io.observe(card);
+        if (!card.dataset.hydrated) io.observe(card);
       }
       grid.replaceChildren(frag);
     }
@@ -484,14 +527,14 @@
   $('#f-fp').addEventListener('change', (e) => $('#grid').classList.toggle('hide-fp', !e.target.checked));
   $('#btn-print').addEventListener('click', () => {
     document.querySelectorAll('#grid .cs-card').forEach((card) => {
-      hydrateSatSvg(card._satSvg, card._pile);
+      hydrateCardSats(card);
       const im = card.querySelector('img');
       if (im) im.loading = 'eager';
     });
     window.print();
   });
   window.addEventListener('beforeprint', () => {
-    document.querySelectorAll('#grid .cs-card').forEach((card) => hydrateSatSvg(card._satSvg, card._pile));
+    document.querySelectorAll('#grid .cs-card').forEach((card) => hydrateCardSats(card));
   });
 
   fetch(`data/piles.json?v=${DATA_V}`)
