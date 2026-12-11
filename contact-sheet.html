@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Contact Sheet — Trapper Area Piles</title>
-<meta name="description" content="Side-by-side 3D Feb 2026 LiDAR renders, Oct 2025 Esri/Maxar 0.31 m imagery, and 2026 Google Satellite mosaic for all 212 mapped Trapper area burn piles.">
+<meta name="description" content="Side-by-side 3D Feb 2026 LiDAR renders, exact-date Esri/Maxar World Imagery, verified Spring 2026 Google Satellite chips, and Sentinel-2 L2A NDVI checks for all 212 mapped Trapper area burn piles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:wght@400&display=swap">
 <style>
@@ -52,8 +52,9 @@
   .cs-bar .cs-right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .cs-count { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
 
-  .cs-meta-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px;
-                 font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
+  .cs-meta-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 6px 14px;
+                 font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); line-height: 1.45; }
+  .cs-meta-bar b { color: var(--color-fg); font-weight: var(--ui-font-weight-medium); }
   #cs-print-count { display: none; }
 
   .cs-grid { display: grid; grid-template-columns: 1fr; gap: var(--ui-gap-md); }
@@ -72,6 +73,9 @@
               border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); white-space: nowrap; }
   .cs-badge.ml { color: #2f6c9e; border-color: #b7cfe3; background: #f2f7fb; }
   .cs-badge.tall { color: var(--color-warn); border-color: #e4cfa0; background: #fdf8eb; }
+  .cs-badge.esri-old { color: #8c5300; border-color: #e3be76; background: #fef6e4; }
+  .cs-badge.s2-post { color: #266337; border-color: #b5d8bf; background: #edf7f0; }
+  .cs-badge.s2-dense { color: #9c2b23; border-color: #e8bbb7; background: #fdf1f0; }
 
   .cs-trio { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: var(--ui-gap-sm); align-items: stretch; }
   @media (max-width: 820px) {
@@ -90,10 +94,61 @@
   .cs-pane.lidar .cs-nol { padding: 16px; text-align: center; font-size: var(--ui-font-size-caption); color: var(--color-fg-muted); }
   .cs-pane.sat { background: #1d261e; aspect-ratio: 1 / 1; }
   .cs-pane.sat svg { display: block; width: 100%; height: 100%; }
-  .cs-tag { position: absolute; top: 5px; left: 5px; font-size: 0.7rem; line-height: 1.2; padding: 2px 6px;
-            border-radius: 4px; pointer-events: none; z-index: 1; }
-  .cs-pane.lidar .cs-tag { background: rgba(255, 255, 255, .88); color: var(--color-fg-muted); border: 1px solid var(--color-border-line); }
-  .cs-pane.sat .cs-tag { background: rgba(20, 24, 21, .72); color: #f4f2ee; }
+  .cs-tag { position: absolute; top: 5px; left: 5px; font-size: 0.69rem; line-height: 1.22; padding: 2px 6px;
+            border-radius: 4px; pointer-events: none; z-index: 1; max-width: calc(100% - 36px); }
+  .cs-pane.lidar .cs-tag { background: rgba(255, 255, 255, .90); color: var(--color-fg-muted); border: 1px solid var(--color-border-line); max-width: calc(100% - 10px); }
+  .cs-pane.sat .cs-tag { background: rgba(20, 24, 21, .78); color: #f4f2ee; }
+  .cs-pane.sat .cs-tag.warn { background: rgba(146, 86, 0, .92); color: #fffdf7; border: 1px solid rgba(253, 224, 71, .65); font-weight: 600; }
+
+  /* Honest placeholder for piles outside Google's Spring 2026 strip */
+  .cs-pane.sat-na {
+    background: #f1eee8;
+    aspect-ratio: 1 / 1;
+    border: 1px dashed #c8c2b6;
+    padding: 34px 16px 14px;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+  }
+  .cs-pane.sat-na .cs-tag {
+    background: rgba(255, 255, 255, .86);
+    color: var(--color-fg-muted);
+    border: 1px solid #d4cfc4;
+    max-width: calc(100% - 10px);
+  }
+  .cs-na-ico { width: 22px; height: 22px; color: #8c867a; flex: none; }
+  .cs-na-title { font-size: 0.88rem; font-weight: 600; color: var(--color-fg); line-height: 1.25; }
+  .cs-na-desc { font-size: 0.74rem; line-height: 1.38; color: var(--color-fg-muted); max-width: 31ch; margin: 0 auto; }
+  .cs-s2-box {
+    width: 100%;
+    max-width: 300px;
+    margin-top: 2px;
+    background: #ffffff;
+    border: 1px solid #d8d3c9;
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .cs-s2-lbl { font-size: 0.67rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-fg-muted); }
+  .cs-s2-val { font-size: 0.78rem; font-variant-numeric: tabular-nums; color: var(--color-fg); line-height: 1.3; }
+  .cs-s2-val b { font-weight: 600; }
+  .cs-s2-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.71rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    margin-top: 2px;
+  }
+  .cs-s2-pill.p { color: #266337; background: #edf7f0; border-color: #b5d8bf; }
+  .cs-s2-pill.o { color: #235b6b; background: #edf5f7; border-color: #b9d3dc; }
+  .cs-s2-pill.d { color: #9c2b23; background: #fdf1f0; border-color: #e8bbb7; }
+  .cs-s2-pill.m { color: #4d5550; background: #f4f2ee; border-color: #d4cfc4; }
 
   .cs-empty { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--ui-radius);
               padding: 28px; text-align: center; color: var(--color-fg-muted); }
@@ -109,6 +164,14 @@
     .cs-card { break-inside: avoid; page-break-inside: avoid; padding: 6px 8px; gap: 4px; border-color: #cfcac0; }
     .cs-trio { grid-template-columns: 1.6fr 1fr 1fr; gap: 6px; }
     .cs-pane.lidar { grid-column: auto; aspect-ratio: 1.6 / 1; min-height: 0; }
+    .cs-pane.sat-na { padding: 20px 8px 8px; gap: 4px; }
+    .cs-na-ico { display: none; }
+    .cs-na-title { font-size: 0.72rem; }
+    .cs-na-desc { font-size: 0.62rem; line-height: 1.25; }
+    .cs-s2-box { padding: 4px 6px; gap: 2px; }
+    .cs-s2-lbl { font-size: 0.56rem; }
+    .cs-s2-val { font-size: 0.64rem; }
+    .cs-s2-pill { font-size: 0.6rem; padding: 1px 6px; }
     h1 { font-size: 1.2rem; }
   }
 </style>
@@ -121,7 +184,7 @@
         <a class="bp-btn cs-back" href="index.html">← Back to map</a>
         <h1>Trapper area piles — contact sheet</h1>
       </div>
-      <span class="cs-sub">3D LiDAR (Feb 2026) · Esri / Maxar (Oct 2025) · Google Sat (2026*)</span>
+      <span class="cs-sub">3D LiDAR (Feb 4, 2026) · Esri / Maxar (exact Layer 9 dates) · Google Sat (verified Spring 2026 strip only)</span>
     </div>
     <p class="cs-err" id="load-error" hidden></p>
   </header>
@@ -141,6 +204,10 @@
         <option value="">All piles</option>
         <option value="ml">ML-added</option>
         <option value="tall">Tall QA (h/d &gt; 0.40)</option>
+        <option value="s2_post">Cleared post-Oct '25 (S2 · 46)</option>
+        <option value="s2_dense">Unchanged canopy '25–'26 (S2 · 36)</option>
+        <option value="g26_yes">Has 2026 Google Sat (156)</option>
+        <option value="g26_no">No 2026 sub-m imagery (56)</option>
       </select>
     </label>
     <label>Sort
@@ -162,7 +229,11 @@
   </div>
 
   <div class="cs-meta-bar">
-    <span>Esri/Maxar Vivid: Oct 21, 2025 (0.31 m; NE Sleighville #1019–1020 Sep 2022) · Google Satellite: Spring 2026 (~0.2–0.3 m) over Graveyard, Alaska Peak &amp; E/NE Sleighville; older mosaic strip over Pike-Magnus &amp; W Sleighville.</span>
+    <span>
+      <b>Esri/Maxar Layer 9 exact dates:</b> 208 piles 2025-10-21 (WV03 0.31 m), 2 piles #250/#1001 2025-10-07 (WV03 0.31 m), 2 piles #1019/#1020 2022-09-02 (GE01 0.46 m · flagged pre-2025).
+      <b>Google Sat:</b> shown only on the <b>156 of 212</b> piles verified inside Google’s Spring 2026 strip (~0.2–0.3 m, exact date unlisted); omitted on <b>56</b> piles where Google’s tile predates 2025 or straddles a mosaic seam (2026 CA NAIP is not yet published; latest CA NAIP is 2024-07-02).
+      <b>Sentinel-2 L2A (10 m):</b> date-certified 2025-10-20 → 2026-10-15 30×30 m median NDVI check on all 212 piles.
+    </span>
     <span id="cs-print-count"></span>
   </div>
 
@@ -183,9 +254,56 @@
     'Sleighville': '#4f8a3c',
     'Alaska Peak': '#8b4f9f',
   };
+
+  const ESRI_DEFAULT = { date: '2025-10-21', res: 0.31, sensor: 'WV03' };
+  const ESRI_OVERRIDES = {
+    250:  { date: '2025-10-07', res: 0.31, sensor: 'WV03' },
+    1001: { date: '2025-10-07', res: 0.31, sensor: 'WV03' },
+    1019: { date: '2022-09-02', res: 0.46, sensor: 'GE01' },
+    1020: { date: '2022-09-02', res: 0.46, sensor: 'GE01' },
+  };
+  const S2_VERDICT = {
+    p: 'Cleared/piled after Oct 2025',
+    o: 'Open/cleared by Oct 2025',
+    d: "Unchanged dense canopy '25–'26",
+    m: 'Moderate/mixed canopy',
+  };
+  // Per-pile imagery & Sentinel-2 L2A (2025-10-20 -> 2026-10-15, 30x30 m median NDVI) audit:
+  // pile_id: [g26 (1|0), ndvi25, ndvi26, s2_cls ('p'|'o'|'d'|'m')]
+  const PILE_META = {
+    1:[0,0.86,0.32,'p'],2:[0,0.56,0.39,'p'],3:[1,0.31,0.30,'o'],5:[1,0.65,0.47,'p'],6:[1,0.38,0.27,'o'],7:[0,0.71,0.31,'p'],8:[0,0.70,0.49,'p'],9:[0,0.33,0.27,'o'],
+    10:[1,0.40,0.38,'o'],11:[0,0.87,0.48,'p'],12:[1,0.51,0.33,'p'],13:[0,0.34,0.28,'o'],14:[0,0.80,0.34,'p'],15:[1,0.89,0.76,'p'],16:[1,0.49,0.35,'o'],17:[1,0.65,0.44,'p'],
+    18:[1,0.39,0.28,'o'],20:[0,0.74,0.48,'p'],21:[1,0.40,0.31,'o'],22:[1,0.39,0.38,'o'],23:[1,0.36,0.31,'o'],24:[1,0.35,0.29,'o'],25:[1,0.31,0.26,'o'],27:[1,0.45,0.42,'o'],
+    28:[1,0.29,0.28,'o'],29:[1,0.54,0.35,'p'],30:[1,0.50,0.43,'o'],31:[1,0.60,0.55,'o'],34:[0,0.42,0.40,'o'],35:[1,0.81,0.61,'p'],36:[0,0.47,0.40,'o'],37:[1,0.37,0.30,'o'],
+    41:[1,0.34,0.29,'o'],42:[1,0.56,0.34,'p'],43:[1,0.54,0.46,'o'],44:[0,0.34,0.26,'o'],45:[0,0.47,0.33,'o'],46:[1,0.73,0.45,'p'],48:[0,0.78,0.41,'p'],50:[1,0.28,0.24,'o'],
+    51:[1,0.37,0.35,'o'],52:[0,0.72,0.36,'p'],54:[0,0.49,0.38,'o'],55:[1,0.39,0.36,'o'],56:[0,0.86,0.40,'p'],57:[1,0.85,0.89,'d'],58:[1,0.46,0.41,'o'],59:[0,0.73,0.40,'p'],
+    63:[1,0.36,0.27,'o'],65:[0,0.85,0.33,'p'],66:[1,0.44,0.33,'o'],67:[0,0.44,0.30,'o'],68:[1,0.40,0.23,'o'],69:[1,0.48,0.36,'o'],71:[1,0.34,0.32,'o'],73:[1,0.30,0.28,'o'],
+    77:[0,0.57,0.46,'o'],78:[1,0.97,0.95,'d'],79:[1,0.36,0.32,'o'],80:[0,0.54,0.28,'p'],81:[1,0.59,0.54,'o'],83:[1,0.39,0.34,'o'],87:[0,0.62,0.49,'p'],89:[0,0.48,0.33,'o'],
+    92:[1,0.68,0.65,'m'],95:[1,0.38,0.32,'o'],96:[1,0.27,0.21,'o'],97:[1,0.36,0.35,'o'],98:[1,0.83,0.83,'d'],100:[1,0.54,0.37,'p'],101:[1,0.32,0.25,'o'],105:[1,0.39,0.33,'o'],
+    106:[1,0.64,0.64,'o'],108:[1,0.88,0.84,'d'],109:[0,0.55,0.36,'p'],110:[1,0.36,0.31,'o'],111:[1,0.66,0.59,'o'],112:[0,0.41,0.33,'o'],114:[1,0.49,0.38,'o'],117:[0,0.51,0.38,'p'],
+    118:[0,0.34,0.29,'o'],120:[1,0.29,0.28,'o'],124:[1,0.39,0.31,'o'],126:[1,0.46,0.45,'o'],127:[0,0.77,0.62,'p'],128:[1,0.97,0.97,'d'],129:[1,0.89,0.89,'d'],130:[1,0.41,0.32,'o'],
+    133:[0,0.53,0.37,'p'],136:[0,0.48,0.34,'o'],137:[1,0.27,0.34,'o'],141:[1,0.54,0.45,'o'],143:[1,0.31,0.29,'o'],146:[0,0.47,0.33,'o'],147:[0,0.45,0.44,'o'],148:[0,0.46,0.37,'o'],
+    150:[0,0.46,0.40,'o'],152:[1,0.32,0.31,'o'],154:[1,0.35,0.32,'o'],156:[1,0.93,0.94,'d'],159:[0,0.88,0.51,'p'],163:[0,0.71,0.49,'p'],164:[1,0.89,0.80,'d'],165:[1,0.90,0.88,'d'],
+    167:[1,0.50,0.33,'o'],168:[1,0.62,0.46,'p'],170:[1,0.75,0.69,'m'],172:[1,0.30,0.27,'o'],173:[1,0.92,0.91,'d'],174:[1,0.31,0.38,'o'],176:[1,0.94,0.95,'d'],177:[1,0.92,0.95,'d'],
+    178:[1,0.62,0.36,'p'],185:[1,0.26,0.26,'o'],186:[0,0.80,0.37,'p'],188:[0,0.37,0.34,'o'],190:[1,0.29,0.35,'o'],191:[0,0.72,0.66,'m'],193:[1,0.91,0.91,'d'],197:[1,0.45,0.48,'o'],
+    199:[1,0.46,0.44,'o'],201:[1,0.88,0.88,'d'],202:[1,0.81,0.85,'d'],204:[0,0.85,0.79,'d'],205:[1,0.99,0.88,'d'],206:[1,0.38,0.35,'o'],210:[0,0.35,0.40,'o'],212:[1,0.88,0.89,'d'],
+    215:[1,0.88,0.87,'d'],216:[1,0.79,0.83,'d'],217:[0,0.82,0.77,'d'],218:[1,0.42,0.40,'o'],219:[0,0.43,0.44,'o'],220:[1,0.39,0.32,'o'],222:[1,0.84,0.83,'d'],223:[1,0.92,0.93,'d'],
+    226:[0,0.45,0.46,'o'],227:[1,0.36,0.35,'o'],228:[1,0.82,0.85,'d'],229:[0,0.38,0.29,'o'],230:[1,0.92,0.91,'d'],232:[1,0.85,0.92,'d'],233:[0,0.41,0.29,'o'],239:[1,0.46,0.36,'o'],
+    241:[1,0.35,0.38,'o'],242:[1,0.79,0.41,'p'],244:[1,0.32,0.35,'o'],245:[1,0.53,0.51,'o'],249:[1,0.93,0.96,'d'],250:[0,0.60,0.35,'p'],253:[1,0.34,0.40,'o'],255:[1,0.83,0.85,'d'],
+    256:[0,0.80,0.47,'p'],260:[1,0.35,0.39,'o'],261:[1,0.63,0.63,'o'],262:[1,0.54,0.54,'o'],264:[1,0.31,0.28,'o'],267:[1,0.47,0.42,'o'],268:[0,0.52,0.50,'o'],269:[0,0.90,0.81,'d'],
+    271:[0,0.73,0.62,'o'],272:[1,0.88,0.91,'d'],273:[0,0.89,0.55,'p'],274:[0,0.88,0.88,'d'],276:[1,0.80,0.37,'p'],278:[1,0.58,0.51,'o'],279:[1,0.58,0.65,'o'],280:[1,0.77,0.56,'p'],
+    285:[1,0.44,0.41,'o'],287:[1,0.44,0.43,'o'],293:[1,0.87,0.80,'d'],294:[1,0.80,0.81,'d'],295:[1,0.61,0.63,'o'],296:[1,0.32,0.27,'o'],298:[1,0.85,0.86,'d'],299:[1,0.89,0.91,'d'],
+    301:[1,0.33,0.32,'o'],302:[1,0.71,0.69,'m'],303:[1,0.36,0.38,'o'],309:[0,0.49,0.45,'o'],310:[1,0.79,0.38,'p'],311:[1,0.45,0.44,'o'],312:[1,0.99,0.84,'p'],313:[1,0.83,0.74,'d'],
+    314:[0,0.46,0.28,'o'],315:[1,0.38,0.39,'o'],316:[1,0.64,0.54,'o'],321:[1,0.36,0.41,'o'],323:[1,0.77,0.46,'p'],325:[1,0.28,0.27,'o'],327:[1,0.36,0.40,'o'],328:[1,0.56,0.43,'p'],
+    332:[1,0.31,0.26,'o'],335:[1,0.49,0.40,'o'],342:[1,0.54,0.49,'o'],343:[1,0.48,0.46,'o'],344:[1,0.52,0.52,'o'],349:[1,0.85,0.49,'p'],351:[1,0.65,0.56,'o'],357:[1,0.35,0.32,'o'],
+    358:[1,0.61,0.54,'o'],364:[1,0.61,0.60,'o'],365:[1,0.73,0.58,'p'],370:[1,0.50,0.44,'o'],381:[1,0.33,0.29,'o'],1001:[1,0.36,0.29,'o'],1002:[1,0.40,0.32,'o'],1003:[1,0.33,0.26,'o'],
+    1004:[1,0.85,0.71,'p'],1009:[1,0.38,0.47,'o'],1019:[1,0.79,0.43,'p'],1020:[1,0.43,0.29,'o']
+  };
+
   const $ = (s) => document.querySelector(s);
   const parseG = (g) => (typeof g === 'string' ? JSON.parse(g) : g || []);
   const fmtInt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const fmtDelta = (d) => (d < 0 ? `−${Math.abs(d).toFixed(2)}` : `+${d.toFixed(2)}`);
 
   // Inverse Transverse Mercator (NAD83 / GRS80 UTM Zone 10N -> geographic lon/lat degrees)
   function utm10ToWgs84(x, y) {
@@ -299,7 +417,7 @@
     const tyMax = Math.min(n - 1, Math.floor(Math.max(...corners.map((c) => c[1]))));
 
     const esriTilesG = card._esriSvg.querySelector('.cs-tiles');
-    const googleTilesG = card._googleSvg.querySelector('.cs-tiles');
+    const googleTilesG = card._googleSvg ? card._googleSvg.querySelector('.cs-tiles') : null;
     for (let tx = txMin; tx <= txMax; tx++) {
       for (let ty = tyMin; ty <= tyMax; ty++) {
         const [u00x, u00y] = wgs84ToUtm10(...tile2lonlat(tx, ty, SAT_Z));
@@ -317,17 +435,20 @@
           href: ESRI_URL(SAT_Z, tx, ty),
           transform: xform,
         }));
-        googleTilesG.append(svgEl('image', {
-          x: -0.5, y: -0.5, width: 257, height: 257,
-          preserveAspectRatio: 'none',
-          href: GOOGLE_URL(SAT_Z, tx, ty),
-          transform: xform,
-        }));
+        // Strictly omit Google tile requests unless this pile is verified inside the Spring 2026 strip
+        if (googleTilesG) {
+          googleTilesG.append(svgEl('image', {
+            x: -0.5, y: -0.5, width: 257, height: 257,
+            preserveAspectRatio: 'none',
+            href: GOOGLE_URL(SAT_Z, tx, ty),
+            transform: xform,
+          }));
+        }
       }
     }
   }
 
-  function buildSatPane(p, dPath, sbW, tagText, ariaLabel, sourceKey) {
+  function buildSatPane(p, dPath, sbW, tagText, ariaLabel, sourceKey, isWarnTag = false) {
     const W = 320, H = 320;
     const satPane = document.createElement('div');
     satPane.className = 'cs-pane sat';
@@ -368,10 +489,57 @@
     svg.append(nG);
 
     const sTag = document.createElement('span');
-    sTag.className = 'cs-tag';
+    sTag.className = isWarnTag ? 'cs-tag warn' : 'cs-tag';
     sTag.textContent = tagText;
     satPane.append(svg, sTag);
     return { satPane, svg };
+  }
+
+  function buildGooglePlaceholder(p) {
+    const pane = document.createElement('div');
+    pane.className = 'cs-pane sat-na';
+    pane.dataset.source = 'google-omitted';
+    pane.setAttribute('role', 'region');
+    pane.setAttribute('aria-label', `No 2026 sub-meter imagery for pile ${p.id}; Sentinel-2 L2A check included`);
+
+    const tag = document.createElement('span');
+    tag.className = 'cs-tag';
+    tag.textContent = 'Google Sat · omitted (pre-2025 strip)';
+
+    const ico = svgEl('svg', { class: 'cs-na-ico', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' });
+    ico.append(svgEl('rect', { x: 3, y: 5, width: 18, height: 14, rx: 2 }));
+    ico.append(svgEl('line', { x1: 3, y1: 19, x2: 21, y2: 5 }));
+
+    const title = document.createElement('div');
+    title.className = 'cs-na-title';
+    title.textContent = 'No 2026 sub-meter imagery here';
+
+    const desc = document.createElement('p');
+    desc.className = 'cs-na-desc';
+    desc.textContent = 'Google’s basemap strip at this location predates 2025 (omitted to avoid date mismatch), and 2026 CA NAIP is not yet published.';
+
+    const s2Box = document.createElement('div');
+    s2Box.className = 'cs-s2-box';
+
+    const s2Lbl = document.createElement('div');
+    s2Lbl.className = 'cs-s2-lbl';
+    s2Lbl.textContent = 'Date-certified Sentinel-2 L2A (10 m)';
+
+    const s2Val = document.createElement('div');
+    s2Val.className = 'cs-s2-val';
+    const dNdvi = p.n26 - p.n25;
+    s2Val.append('2025-10-20 → 2026-10-15 NDVI: ');
+    const bVal = document.createElement('b');
+    bVal.textContent = `${p.n25.toFixed(2)} → ${p.n26.toFixed(2)} (${fmtDelta(dNdvi)})`;
+    s2Val.append(bVal);
+
+    const pill = document.createElement('span');
+    pill.className = `cs-s2-pill ${p.s2Cls}`;
+    pill.textContent = S2_VERDICT[p.s2Cls] || 'Sentinel-2 check';
+
+    s2Box.append(s2Lbl, s2Val, pill);
+    pane.append(tag, ico, title, desc, s2Box);
+    return pane;
   }
 
   function buildCard(p) {
@@ -407,6 +575,26 @@
       s.textContent = `Tall QA (${p.hd.toFixed(2)})`;
       badges.append(s);
     }
+    if (p.esri.date < '2025-01-01') {
+      const s = document.createElement('span');
+      s.className = 'cs-badge esri-old';
+      s.textContent = `Esri ${p.esri.date} (pre-2025)`;
+      s.title = `Esri Layer 9 acquisition here is ${p.esri.date} (${p.esri.sensor} ${p.esri.res} m), predating 2025/2026 work`;
+      badges.append(s);
+    }
+    if (p.s2Cls === 'p') {
+      const s = document.createElement('span');
+      s.className = 'cs-badge s2-post';
+      s.textContent = "Post-Oct '25 clearing";
+      s.title = `Sentinel-2 L2A (30×30 m median NDVI): 2025-10-20 (${p.n25.toFixed(2)}) → 2026-10-15 (${p.n26.toFixed(2)}), Δ=${fmtDelta(p.n26 - p.n25)}`;
+      badges.append(s);
+    } else if (p.s2Cls === 'd') {
+      const s = document.createElement('span');
+      s.className = 'cs-badge s2-dense';
+      s.textContent = "Dense canopy '25 & '26";
+      s.title = `Sentinel-2 L2A (30×30 m median NDVI): 2025-10-20 (${p.n25.toFixed(2)}) → 2026-10-15 (${p.n26.toFixed(2)}), Δ=${fmtDelta(p.n26 - p.n25)}`;
+      badges.append(s);
+    }
     head.append(title, badges);
 
     const trio = document.createElement('div');
@@ -417,7 +605,7 @@
     lidarPane.className = 'cs-pane lidar';
     const img = document.createElement('img');
     img.src = `data/piles/pile_${p.id}.webp?v=${IMG_V}`;
-    img.alt = `3D Feb 2026 LiDAR render of pile ${p.id}`;
+    img.alt = `3D Feb 4, 2026 ASO LiDAR render of pile ${p.id}`;
     img.loading = 'lazy';
     img.addEventListener('error', () => {
       img.remove();
@@ -431,7 +619,7 @@
     lTag.textContent = '3D LiDAR · Feb 4, 2026 ASO';
     lidarPane.append(img, lTag);
 
-    // Shared footprint path + 20 m scale bar math for both satellite panels
+    // Shared footprint path + 20 m scale bar math for satellite panels
     const W = 320;
     const diamM = p.diam * 0.3048;
     const winM = Math.max(64, diamM * 2.6);
@@ -443,26 +631,40 @@
     const dPath = p.g.map((r) => 'M' + r.map(([ux, uy]) => px(ux).toFixed(2) + ',' + py(uy).toFixed(2)).join('L') + 'Z').join('');
     const sbW = 20 * s;
 
-    // Panel 2 (Middle): Live Esri / Maxar z=19 SVG
+    // Panel 2 (Middle): Exact-date Esri / Maxar z=19 SVG
+    const isOldEsri = p.esri.date < '2025-01-01';
+    const esriTag = isOldEsri
+      ? `Esri / Maxar ${p.esri.sensor} · ${p.esri.date} (${p.esri.res.toFixed(2)} m · pre-2025)`
+      : `Esri / Maxar ${p.esri.sensor} · ${p.esri.date} (${p.esri.res.toFixed(2)} m)`;
     const esri = buildSatPane(
       p, dPath, sbW,
-      'Esri / Maxar · Oct 2025 (0.31 m)',
-      `Oct 2025 Esri/Maxar satellite imagery around pile ${p.id}`,
-      'esri'
+      esriTag,
+      `${p.esri.date} Esri/Maxar ${p.esri.sensor} satellite imagery around pile ${p.id}`,
+      'esri',
+      isOldEsri
     );
 
-    // Panel 3 (Right): Live Google Satellite z=19 SVG
-    const google = buildSatPane(
-      p, dPath, sbW,
-      'Google Sat · 2026 mosaic* (~0.2–0.3 m)',
-      `Google Satellite mosaic imagery around pile ${p.id}`,
-      'google'
-    );
+    // Panel 3 (Right): Verified Spring 2026 Google Sat z=19 SVG, OR honest Sentinel-2 placeholder
+    let thirdPane;
+    let googleSvg = null;
+    if (p.g26) {
+      const google = buildSatPane(
+        p, dPath, sbW,
+        'Google Sat · Spring 2026 strip (~0.2–0.3 m, exact date unlisted)',
+        `Spring 2026 strip Google Satellite imagery around pile ${p.id}`,
+        'google',
+        false
+      );
+      thirdPane = google.satPane;
+      googleSvg = google.svg;
+    } else {
+      thirdPane = buildGooglePlaceholder(p);
+    }
 
-    trio.append(lidarPane, esri.satPane, google.satPane);
+    trio.append(lidarPane, esri.satPane, thirdPane);
     card.append(head, trio);
     card._esriSvg = esri.svg;
-    card._googleSvg = google.svg;
+    card._googleSvg = googleSvg;
     card._pile = p;
     return card;
   }
@@ -488,6 +690,10 @@
       if (proj && p.project !== proj) return false;
       if (cat === 'ml' && !p.added) return false;
       if (cat === 'tall' && !p.tall) return false;
+      if (cat === 's2_post' && p.s2Cls !== 'p') return false;
+      if (cat === 's2_dense' && p.s2Cls !== 'd') return false;
+      if (cat === 'g26_yes' && !p.g26) return false;
+      if (cat === 'g26_no' && p.g26) return false;
       if (q) {
         const hay = `${p.id} #${p.id} ${p.unit} ${p.project}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -541,10 +747,13 @@
     .then((r) => { if (!r.ok) throw new Error(`piles.json: ${r.status}`); return r.json(); })
     .then((raw) => {
       PILES = raw.map((r) => {
+        const id = Number(r.pile_id);
         const diam = Number(r.diam_ft), hmax = Number(r.hmax_ft);
         const hd = diam > 0 ? hmax / diam : 0;
+        const pm = PILE_META[id] || [0, 0, 0, 'm'];
+        const esri = ESRI_OVERRIDES[id] || ESRI_DEFAULT;
         return {
-          id: Number(r.pile_id),
+          id,
           project: r.project,
           unit: r.unit || '',
           diam, hmax, hd,
@@ -554,6 +763,11 @@
           x: Number(r.x),
           y: Number(r.y),
           g: parseG(r.geom),
+          esri,
+          g26: Boolean(pm[0]),
+          n25: pm[1],
+          n26: pm[2],
+          s2Cls: pm[3],
         };
       });
       for (const p of PILES) cardsById.set(p.id, buildCard(p));
